@@ -22,6 +22,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
   const [text, setText] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -44,6 +45,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
     if (!text.trim()) return;
 
     setSubmitting(true);
+    setFailed(false);
     try {
       await submitCorrection(
         caseId.trim() || null,
@@ -60,8 +62,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
           : 'Thank you. Your correction request has been safely submitted to the private admin review queue.'
       );
     } catch {
-      onClose();
-      onSubmitSuccess(t.fix_ok);
+      setFailed(true);
     } finally {
       setSubmitting(false);
     }
@@ -120,6 +121,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
               id="fixTxt"
               className="field font-sans text-sm bg-white shadow-2xs"
               rows={4}
+              maxLength={4000}
               required
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -153,6 +155,14 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                 : 'Correction requests enter a private administrative review queue and are never published publicly.'}
             </span>
           </div>
+
+          {failed && (
+            <p role="alert" className="text-sm font-semibold text-[#8B1E2D]">
+              {lang === 'bn'
+                ? 'অনুরোধটি জমা হয়েছে কি না নিশ্চিত করা যায়নি। আপনার লেখা মুছে যায়নি, অনুগ্রহ করে আবার চেষ্টা করুন।'
+                : 'We could not confirm your request was received. Your text is still here, please try again.'}
+            </p>
+          )}
 
           <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-[#E4DED7]">
             <button

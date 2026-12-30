@@ -149,7 +149,8 @@ The project includes an automated test suite verifying data normalization, clear
 
 ```bash
 # Run unit test suite
-bun test
+npm test
+# (or: bun run test)
 
 # Run TypeScript typecheck
 bun run lint
@@ -171,7 +172,8 @@ bun run build
 | `GET` | `/api/judicial-stats/sources` | Live probe status of official data sources. |
 | `POST` | `/api/judicial-stats/refresh` | Rate-limited trigger to re-check source statuses and refresh cached news. |
 | `GET` | `/api/news/public` | Cached judicial news articles from verified national media. |
-| `POST` | `/api/corrections` | Submit a public correction or removal request to the review queue. |
+
+Correction requests are written directly to the Firestore `correctionRequests` collection by the browser; there is no server endpoint for them.
 
 ### Administrative Endpoints
 

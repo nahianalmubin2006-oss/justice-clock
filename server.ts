@@ -245,36 +245,7 @@ app.post('/api/news/test-feed', async (req: Request, res: Response) => {
   }
 });
 
-// 9. Public Correction Request submission
-app.post('/api/corrections', (req: Request, res: Response) => {
-  const { caseId, message, contactEmail } = req.body;
-  if (!message || typeof message !== 'string' || message.trim().length === 0) {
-    return res.status(400).json({ error: 'Correction message is required.' });
-  }
-
-  // Sanitize and trim
-  const cleanMessage = message.trim().slice(0, 3000);
-  const cleanContact = contactEmail ? String(contactEmail).trim().slice(0, 256) : null;
-  const cleanCaseId = caseId ? String(caseId).trim().slice(0, 64) : null;
-
-  const record = {
-    id: `CR-${Date.now()}`,
-    caseId: cleanCaseId,
-    message: cleanMessage,
-    contactEmail: cleanContact,
-    status: 'pending',
-    createdAt: new Date().toISOString(),
-  };
-
-  console.log('New correction request received for case:', cleanCaseId);
-  res.status(201).json({
-    success: true,
-    message: 'Correction request submitted safely to the private review queue.',
-    item: record,
-  });
-});
-
-// 10. Admin bootstrap check
+// 9. Admin bootstrap check
 app.post('/api/admin/bootstrap', (req: Request, res: Response) => {
   const { email } = req.body;
   const isSuperadmin = email === 'nahianalmubin2006@gmail.com';

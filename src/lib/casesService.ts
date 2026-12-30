@@ -274,19 +274,7 @@ export async function submitCorrection(
   message: string,
   contactEmail: string | null
 ): Promise<void> {
-  // First attempt backend API route
-  try {
-    const res = await fetch('/api/corrections', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ caseId, message, contactEmail }),
-    });
-    if (res.ok) return;
-  } catch {
-    // fallback to direct Firestore write
-  }
-
-  const reqId = `CR-${Date.now()}`;
+  const reqId = `CR-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const reqRef = doc(db, 'correctionRequests', reqId);
   const payload: CorrectionItem = {
     id: reqId,
@@ -298,8 +286,49 @@ export async function submitCorrection(
   };
 
   try {
-    await setDoc(reqRef, payload);
+    // Firestore writes never settle while offline, so give up waiting after 15s
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Submission timed out')), 15000);
+    });
+    await Promise.race([setDoc(reqRef, payload), timeout]).finally(() =>
+      clearTimeout(timer)
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `correctionRequests/${reqId}`);
+  }
+}
+
+// Subscribe to correction requests for the admin review queue
+export function subscribeToCorrections(
+  callback: (items: CorrectionItem[]) => void,
+  onError?: (err: Error) => void
+): Unsubscribe {
+  return onSnapshot(
+    collection(db, 'correctionRequests'),
+    (snapshot) => {
+      const items = snapshot.docs.map(
+        (docSnap) => ({ ...docSnap.data(), id: docSnap.id }) as CorrectionItem
+      );
+      items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      callback(items);
+    },
+    (error) => {
+      console.warn('Corrections listener error:', error);
+      if (onError) onError(error);
+    }
+  );
+}
+
+// Update the review status of a correction request
+export async function updateCorrectionStatus(
+  id: string,
+  status: CorrectionItem['status']
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'correctionRequests', id), { status });
+    await logAdminActivity('UPDATE_CORRECTION', 'correction', id, `Marked ${status}`);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `correctionRequests/${id}`);
   }
 }

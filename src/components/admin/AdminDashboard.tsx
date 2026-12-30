@@ -17,6 +17,8 @@ import {
   saveCase,
   deleteCaseRecord,
   seedInitialDatabase,
+  subscribeToCorrections,
+  updateCorrectionStatus,
 } from '../../lib/casesService';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { CaseEditorModal } from './CaseEditorModal';
@@ -71,6 +73,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Corrections
   const [corrections, setCorrections] = useState<CorrectionItem[]>([]);
+  const [correctionsError, setCorrectionsError] = useState(false);
 
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AdminActivityItem[]>([]);
@@ -135,6 +138,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     );
     return () => unsub();
   }, [currentUser]);
+
+  // Subscribe to public correction requests when signed in
+  useEffect(() => {
+    setCorrections([]);
+    setCorrectionsError(false);
+    if (!currentUser) return;
+    return subscribeToCorrections(setCorrections, () => setCorrectionsError(true));
+  }, [currentUser]);
+
+  const handleCorrectionStatus = async (
+    id: string,
+    status: CorrectionItem['status']
+  ) => {
+    try {
+      await updateCorrectionStatus(id, status);
+      onToast(`Correction ${id} marked ${status}.`);
+    } catch {
+      onToast('Could not update the correction request.');
+    }
+  };
 
   // Fetch sources registry
   const fetchSources = async () => {
@@ -818,15 +841,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="py-8 text-center border border-dashed border-[#E4DED7] rounded-lg p-6 bg-[#FAF8F5]">
-                <FileCheck2 size={32} className="mx-auto text-[#6B635E] opacity-60 mb-2" />
-                <p className="font-serif font-bold text-base text-[#26211F]">
-                  Review Queue Active
-                </p>
-                <p className="text-xs text-[#6B635E] mt-1 max-w-md mx-auto">
-                  When a visitor submits a correction from the public website, it arrives safely here without directly modifying public records.
-                </p>
-              </div>
+              {corrections.length === 0 ? (
+                <div className="py-8 text-center border border-dashed border-[#E4DED7] rounded-lg p-6 bg-[#FAF8F5]">
+                  <FileCheck2 size={32} className="mx-auto text-[#6B635E] opacity-60 mb-2" />
+                  <p className="font-serif font-bold text-base text-[#26211F]">
+                    {correctionsError
+                      ? 'Could not load correction requests'
+                      : 'No correction requests yet'}
+                  </p>
+                  {correctionsError && (
+                    <p className="text-xs text-[#6B635E] mt-1">
+                      Only the superadmin account can view this queue.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <ul className="space-y-3">
+                  {corrections.map((item) => (
+                    <li
+                      key={item.id}
+                      className="p-4 bg-white border border-[#E4DED7] rounded-lg space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B635E]">
+                        <span>
+                          <strong className="text-[#26211F]">{item.caseId || 'No case ID'}</strong>
+                          {' · '}
+                          {new Date(item.createdAt).toLocaleString()}
+                        </span>
+                        <select
+                          aria-label={`Status of ${item.id}`}
+                          value={item.status}
+                          onChange={(e) =>
+                            handleCorrectionStatus(
+                              item.id!,
+                              e.target.value as CorrectionItem['status']
+                            )
+                          }
+                          className="border border-[#CDC4B8] rounded px-2 py-1 bg-white"
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="reviewed">Reviewed</option>
+                          <option value="resolved">Resolved</option>
+                        </select>
+                      </div>
+                      <p className="text-sm text-[#26211F] whitespace-pre-wrap break-words">
+                        {item.message}
+                      </p>
+                      {item.contactEmail && (
+                        <p className="text-xs text-[#6B635E] break-all">
+                          Contact: {item.contactEmail}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </main>
