@@ -23,6 +23,7 @@ import {
   subscribeToPublishedCases,
   toCaseItem,
 } from './lib/casesService';
+import { arrangePublicCases } from './utils/caseLabels';
 import { testConnection } from './lib/firebase';
 
 export default function App() {
@@ -81,7 +82,7 @@ export default function App() {
         setIsDbLoaded(true);
         if (dbCases.length > 0) {
           const items = dbCases.map((c, i) => toCaseItem(c, i));
-          setLiveCases(items);
+          setLiveCases(arrangePublicCases(items));
         } else {
           // If no cases currently in Firestore, fallback to initial demo cases for display preview
           // while clearly communicating the state to admins

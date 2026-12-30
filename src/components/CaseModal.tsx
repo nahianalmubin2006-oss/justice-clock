@@ -149,6 +149,12 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
         {/* Live Chronometer */}
         <div className="mt-6">{renderTimerArea()}</div>
 
+        {(lang === 'bn' ? c.raw?.summaryBn : c.raw?.summaryEn) && (
+          <p className="mt-6 text-sm text-[#26211F] leading-relaxed">
+            {lang === 'bn' ? c.raw?.summaryBn : c.raw?.summaryEn}
+          </p>
+        )}
+
         {/* Metadata Grid */}
         <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           {row(t.m_id, c.id)}
@@ -170,8 +176,12 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
           {row(
             t.m_ver,
             isDemoCase(c) ? t.demo_tag : <span className="inline-flex items-center gap-1.5">
-              <span>{formatDate(c.verified, lang, t.unknown)}</span>
-              <span className="text-[#6B635E]">—</span>
+              {c.ver !== 'unverified' && (
+                <>
+                  <span>{formatDate(c.verified, lang, t.unknown)}</span>
+                  <span className="text-[#6B635E]">—</span>
+                </>
+              )}
               <span className="badge !py-0.5 !px-2">
                 {getVerIcon(c.ver)} {t[`vs_${c.ver}` as keyof typeof t] as string}
               </span>
@@ -180,6 +190,7 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
         </dl>
 
         <p className="mt-3 text-xs text-[#6B635E] leading-relaxed">
+          {lang === 'en' && c.raw?.dateExplanation ? `${c.raw.dateExplanation} ` : ''}
           {t.filedVsInc}
         </p>
 

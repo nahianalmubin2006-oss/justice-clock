@@ -17,6 +17,7 @@ import {
   saveCase,
   deleteCaseRecord,
   seedInitialDatabase,
+  importResearchedCases,
   subscribeToCorrections,
   subscribeToAuditLog,
   getCaseNotes,
@@ -172,7 +173,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleTogglePublish = async (c: DatabaseCase) => {
-    const newStatus = c.publicationStatus === 'published' ? 'draft' : 'published';
+    // Publishing always goes through the editor, where the privacy checks are
+    if (c.publicationStatus !== 'published') return handleEditCase(c);
+    const newStatus = 'draft';
     try {
       await saveCase({
         ...c,
@@ -264,6 +267,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       onToast(`Added ${count} fictional demo cases as drafts.`);
     } catch (err: any) {
       onToast('Seeding failed: ' + err.message);
+    }
+  };
+
+  const handleImportCases = async () => {
+    try {
+      const count = await importResearchedCases(allCases);
+      onToast(
+        count > 0
+          ? `Added ${count} researched cases as drafts. Review each one before publishing.`
+          : 'All researched cases have already been added.'
+      );
+      setStatusFilter('draft');
+      setActiveTab('cases');
+    } catch {
+      onToast(`Could not add the cases. ${RULES_HINT}`);
     }
   };
 
@@ -475,6 +493,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* Quick Database Seeder */}
           <div className="pt-6 border-t border-[#E4DED7] mt-6">
+            <button
+              onClick={handleImportCases}
+              disabled={casesLoading}
+              className="w-full text-left px-3 py-2 text-xs bg-white border border-[#8B1E2D] rounded flex items-center gap-2 text-[#8B1E2D] font-semibold"
+            >
+              <Database size={14} /> Add researched cases (drafts)
+            </button>
+            <p className="text-[11px] text-[#6B635E] mt-1.5 mb-4 px-1 leading-relaxed">
+              Adds nationally reported cases for you to review. Nothing is published.
+            </p>
             <button
               onClick={handleSeedDatabase}
               className="w-full text-left px-3 py-2 text-xs bg-white border border-[#E4DED7] hover:border-[#8B1E2D] rounded flex items-center gap-2 text-[#6B635E] hover:text-[#8B1E2D] transition-colors"
@@ -712,7 +740,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               : 'text-green-800 hover:bg-green-50'
                           }`}
                         >
-                          {c.publicationStatus === 'published' ? 'Unpublish' : 'Publish'}
+                          {c.publicationStatus === 'published' ? 'Unpublish' : 'Review & publish'}
                         </button>
                         <button
                           onClick={() => handleDeleteCase(c)}

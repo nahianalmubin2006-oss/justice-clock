@@ -65,6 +65,8 @@ export interface DatabaseCase {
   docId?: string; // Firestore document ID
   titleBn: string;
   titleEn: string;
+  summaryEn?: string; // Short public description, without names
+  summaryBn?: string;
   incidentDate: string | null; // ISO YYYY-MM-DD or full ISO
   datePrecision: DatePrecision;
   dateExplanation?: string;
