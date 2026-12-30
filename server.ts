@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import {
   DEFAULT_NEWS_SOURCES,
@@ -225,6 +226,10 @@ app.post('/api/news/test-feed', requireAdmin, async (req: Request, res: Response
   }
 });
 
+function siteOrigin(appUrl = ''): string {
+  return /^https?:\/\//.test(appUrl) && URL.canParse(appUrl) ? new URL(appUrl).origin : '';
+}
+
 // Mount Vite or static serving
 async function setupVite() {
   const isDev = process.env.NODE_ENV !== 'production';
@@ -237,9 +242,14 @@ async function setupVite() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, 'dist')));
+    // Social networks need a full URL for the sharing image, so add the site address when it is set
+    const html = readFileSync(path.resolve(__dirname, 'dist', 'index.html'), 'utf8').replace(
+      'content="/og-image.png"',
+      `content="${siteOrigin(process.env.APP_URL)}/og-image.png"`
+    );
+    app.use(express.static(path.resolve(__dirname, 'dist'), { index: false }));
     app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
+      res.type('html').send(html);
     });
   }
 

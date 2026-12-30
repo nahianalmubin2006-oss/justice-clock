@@ -15,7 +15,6 @@ import {
   LayoutGrid,
   List as ListIcon,
   RotateCcw,
-  ShieldCheck,
   Filter,
   X,
   SlidersHorizontal,
@@ -28,8 +27,10 @@ interface TrackerProps {
   cases: CaseItem[];
   isDbLoaded: boolean;
   onOpenDetails: (c: CaseItem) => void;
-  onOpenAdmin?: () => void;
 }
+
+// Fewer cards at a time on phones keeps the page short
+const PAGE_SIZE = window.matchMedia('(min-width: 768px)').matches ? 6 : 3;
 
 export const Tracker: React.FC<TrackerProps> = ({
   lang,
@@ -37,7 +38,6 @@ export const Tracker: React.FC<TrackerProps> = ({
   cases,
   isDbLoaded,
   onOpenDetails,
-  onOpenAdmin,
 }) => {
   const t = I18N[lang];
   const [q, setQ] = useState('');
@@ -47,6 +47,7 @@ export const Tracker: React.FC<TrackerProps> = ({
   const [sort, setSort] = useState<'new' | 'old'>('new');
   const [isListView, setIsListView] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDbLoaded);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -58,7 +59,9 @@ export const Tracker: React.FC<TrackerProps> = ({
   // Keyboard shortcut '/' to jump to search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === '/' && document.activeElement !== searchInputRef.current) {
+      // Leave '/' alone while someone is typing, for example a link in the correction form
+      const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [role="dialog"]');
+      if (e.key === '/' && !typing) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -110,6 +113,8 @@ export const Tracker: React.FC<TrackerProps> = ({
     return result;
   }, [cases, q, dist, stat, ver, sort, t]);
 
+  useEffect(() => setVisibleCount(PAGE_SIZE), [q, dist, stat, ver, sort]);
+
   const searchPlaceholder =
     lang === 'bn' ? 'মামলা নম্বর (যেমন: JC-BD-0001) বা নাম...' : 'Filter by case ID (e.g. JC-BD-0001) or title...';
 
@@ -151,7 +156,9 @@ export const Tracker: React.FC<TrackerProps> = ({
             <div className="lg:col-span-5">
               <label className="lbl flex items-center justify-between" htmlFor="q">
                 <span>{t.search}</span>
-                <span className="text-[10px] text-[#6B635E] font-mono font-normal">Press '/'</span>
+                <span className="hidden lg:inline text-[10px] text-[#6B635E] font-mono font-normal">
+                  {lang === 'bn' ? "'/' চাপুন" : "Press '/'"}
+                </span>
               </label>
               <div className="relative">
                 <input
@@ -366,31 +373,23 @@ export const Tracker: React.FC<TrackerProps> = ({
         ) : cases.length === 0 ? (
           <div className="mt-8 border border-dashed border-[#CDC4B8] bg-[#FAF8F5] rounded-xl p-10 sm:p-14 text-center space-y-4 shadow-xs">
             <p className="font-serif font-bold text-2xl text-[#161211]">
-              {lang === 'bn' ? 'ডাটাবেসে কোনো প্রকাশিত মামলা নেই' : 'No Published Cases in Database Yet'}
+              {lang === 'bn' ? 'কোনো প্রকাশিত মামলা নেই' : 'No cases yet'}
             </p>
             <p className="text-sm text-[#6B635E] max-w-lg mx-auto leading-relaxed">
               {lang === 'bn'
-                ? 'ডাটাবেসে এখনো কোনো যাচাইকৃত মামলা প্রকাশিত হয়নি। অনুমোদিত অ্যাডমিন হিসেবে অ্যাডমিন প্যানেলে লগইন করে নতুন মামলা তৈরি করতে পারেন অথবা এক ক্লিকে প্রাথমিক টেমপ্লেট রেকর্ড ইনিশিয়ালাইজ করতে পারেন।'
-                : 'No verified cases have been published to the live database yet. As an authorized administrator, open the Admin Dashboard to create a case or seed initial template records.'}
+                ? 'এখনো কোনো মামলা প্রকাশিত হয়নি। পরে আবার দেখুন।'
+                : 'No cases have been published yet. Please check back later.'}
             </p>
-            {onOpenAdmin && (
-              <button
-                onClick={onOpenAdmin}
-                className="btn-primary !py-3 !px-7 text-sm inline-flex items-center gap-2"
-              >
-                <ShieldCheck size={16} />
-                <span>{lang === 'bn' ? 'অ্যাডমিন ড্যাশবোর্ডে যান' : 'Open Admin Dashboard'}</span>
-              </button>
-            )}
           </div>
         ) : filteredCases.length > 0 ? (
+          <>
           <div
             id="cases"
             className={`mt-6 grid gap-6 ${
               isListView ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3'
             }`}
           >
-            {filteredCases.map((c) => (
+            {filteredCases.slice(0, visibleCount).map((c) => (
               <CaseCard
                 key={c.id}
                 c={c}
@@ -401,6 +400,18 @@ export const Tracker: React.FC<TrackerProps> = ({
               />
             ))}
           </div>
+          {filteredCases.length > visibleCount && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                className="btn-ghost !py-2.5 !px-6 text-sm font-bold"
+              >
+                {t.show_more} ({formatNumber(filteredCases.length - visibleCount, lang)})
+              </button>
+            </div>
+          )}
+          </>
         ) : (
           <div
             id="empty"

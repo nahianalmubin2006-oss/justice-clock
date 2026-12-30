@@ -689,7 +689,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </span>
                         </h4>
                         <p className="text-xs text-[#6B635E]">
-                          <span>District: <strong className="capitalize text-[#26211F]">{c.district}</strong></span>
+                          <span>Division: <strong className="capitalize text-[#26211F]">{c.district}</strong></span>
                           <span className="mx-2">·</span>
                           <span>Incident: <strong className="text-[#26211F]">{c.incidentDate || 'Unknown'}</strong> ({c.datePrecision})</span>
                           <span className="mx-2">·</span>
@@ -809,7 +809,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </strong>
                           </span>
                           <span>
-                            Suggested District:{' '}
+                            Suggested Division:{' '}
                             <strong className="text-[#26211F] capitalize">
                               {lead.suggestedDistrict || 'Unspecified'}
                             </strong>

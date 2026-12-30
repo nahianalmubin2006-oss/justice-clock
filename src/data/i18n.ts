@@ -34,7 +34,7 @@ export const I18N = {
       'Each timer counts from the reported incident date. Fictional examples are labelled as demo.',
     tr_title: 'Case Tracker',
     search: 'Search by title or case ID',
-    f_district: 'District',
+    f_district: 'Division',
     f_status: 'Case status',
     f_verif: 'Verification',
     sort: 'Sort by',
@@ -52,9 +52,13 @@ export const I18N = {
     details: 'View Case Details',
     source: 'Source: placeholder (none yet)',
     verif: 'Verification',
-    location: 'District',
+    location: 'Division',
     st_reported: 'Incident reported',
     st_investigation: 'Under investigation',
+    st_awaiting_trial: 'Awaiting trial',
+    st_other: 'Other',
+    st_unverified: 'Status not confirmed',
+    show_more: 'Show more',
     st_trial: 'Trial ongoing',
     st_judgment: 'Judgment reported',
     st_appeal: 'Appeal',
@@ -77,6 +81,9 @@ export const I18N = {
     tl_trial: 'Trial started',
     tl_judgment: 'Judgment delivered',
     tl_appeal: 'Appeal',
+    tl_awaiting_trial: 'Awaiting trial',
+    tl_other: 'Other update',
+    tl_unverified: 'Unconfirmed update',
     case_t: (n: number) => `Demo Case ${String(n).padStart(2, '0')}`,
     m_id: 'Case ID',
     m_inc: 'Incident date',
@@ -171,8 +178,8 @@ export const I18N = {
     disclaimer_b:
       'Not an official government or judicial website. Cases labelled as demo are fictional. A case listed here does not mean anyone is guilty. Nothing here is legal advice.',
     foot_mission:
-      'A public-awareness prototype about time, transparency and the hope for justice.',
-    copy: '© 2026 Justice Clock (prototype)',
+      'A public-awareness project about time, transparency and the hope for justice.',
+    copy: '© 2026 Justice Clock',
     close: 'Close',
     timerLabel: (d: string | number) =>
       `${d} days have passed since the incident`,
@@ -242,7 +249,7 @@ export const I18N = {
       'প্রতিটি টাইমার ঘটনার তারিখ থেকে গণনা করে। কাল্পনিক উদাহরণগুলো ডেমো হিসেবে চিহ্নিত।',
     tr_title: 'মামলা ট্র্যাকার',
     search: 'শিরোনাম বা মামলা নম্বর দিয়ে খুঁজুন',
-    f_district: 'জেলা/বিভাগ',
+    f_district: 'বিভাগ',
     f_status: 'মামলার অবস্থা',
     f_verif: 'যাচাই',
     sort: 'সাজান',
@@ -263,6 +270,10 @@ export const I18N = {
     location: 'বিভাগ',
     st_reported: 'ঘটনা রিপোর্ট করা হয়েছে',
     st_investigation: 'তদন্তাধীন',
+    st_awaiting_trial: 'বিচারের অপেক্ষায়',
+    st_other: 'অন্যান্য',
+    st_unverified: 'অবস্থা নিশ্চিত নয়',
+    show_more: 'আরও দেখুন',
     st_trial: 'বিচার চলমান',
     st_judgment: 'রায় ঘোষিত',
     st_appeal: 'আপিল',
@@ -285,6 +296,9 @@ export const I18N = {
     tl_trial: 'বিচার শুরু',
     tl_judgment: 'রায় ঘোষণা',
     tl_appeal: 'আপিল',
+    tl_awaiting_trial: 'বিচারের অপেক্ষায়',
+    tl_other: 'অন্যান্য তথ্য',
+    tl_unverified: 'অনিশ্চিত তথ্য',
     case_t: (n: number) => `ডেমো কেস ${String(n).padStart(2, '0')}`,
     m_id: 'মামলা নম্বর',
     m_inc: 'ঘটনার তারিখ',
@@ -379,8 +393,8 @@ export const I18N = {
     disclaimer_b:
       'এটি সরকারি বা বিচার বিভাগীয় ওয়েবসাইট নয়। ডেমো হিসেবে চিহ্নিত মামলাগুলো কাল্পনিক। এখানে কোনো মামলা থাকার অর্থ কেউ দোষী নয়। এখানে কিছুই আইনি পরামর্শ নয়।',
     foot_mission:
-      'সময়, স্বচ্ছতা ও ন্যায়বিচারের প্রত্যাশা নিয়ে একটি জনসচেতনতামূলক প্রোটোটাইপ।',
-    copy: '© ২০২৬ জাস্টিস ক্লক (প্রোটোটাইপ)',
+      'সময়, স্বচ্ছতা ও ন্যায়বিচারের প্রত্যাশা নিয়ে একটি জনসচেতনতামূলক প্রকল্প।',
+    copy: '© ২০২৬ জাস্টিস ক্লক',
     close: 'বন্ধ করুন',
     timerLabel: (d: string | number) => `ঘটনার পর ${d} দিন পেরিয়েছে`,
     judicial_stats_badge: 'সরকারি বিচারিক পরিসংখ্যান',
@@ -424,7 +438,9 @@ export const toBnNum = (n: number | string): string => {
 };
 
 export const formatNumber = (n: number | string, lang: Language): string => {
-  return lang === 'bn' ? toBnNum(n) : String(n);
+  // Numbers get thousands separators; strings (such as padded clock digits) are kept as they are
+  const text = typeof n === 'number' ? n.toLocaleString('en-US') : n;
+  return lang === 'bn' ? toBnNum(text) : text;
 };
 
 export const formatDate = (

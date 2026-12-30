@@ -76,10 +76,10 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
           label: lang === 'bn' ? 'মামলা নিষ্পত্তি হার' : 'Case Clearance Rate',
           value: drive.clearanceRate,
           isPercentage: true,
-          unit: '%',
+          unit: lang === 'bn' ? 'নিষ্পত্তি ÷ নতুন মামলা' : 'disposals ÷ filings',
           icon: TrendingUp,
           color: 'text-[#8B1E2D] bg-[#8B1E2D]/10 border-[#8B1E2D]/20',
-          badge: lang === 'bn' ? '১০০% এর বেশি = জট হ্রাস' : '>100% Reducts Backlog',
+          badge: lang === 'bn' ? '১০০% এর বেশি = জট হ্রাস' : '>100% = backlog falls',
           period: drive.period,
         },
         {
@@ -284,14 +284,14 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
         </div>
 
         {/* 4 Statistical Metric Cards */}
-        <div id="stats" className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div id="stats" className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {activeMetrics.map((stat, idx) => {
             const Icon = stat.icon;
             const displayedVal = animatedValues[idx] ?? stat.value;
             return (
               <div
                 key={stat.id}
-                className="group relative bg-gradient-to-b from-[#FAF8F5] via-white to-[#FAF8F5] p-5 sm:p-6 rounded-xl border border-[#E4DED7] shadow-xs hover:shadow-md hover:border-[#8B1E2D]/40 transition-all duration-200 flex flex-col justify-between"
+                className="group relative bg-gradient-to-b from-[#FAF8F5] via-white to-[#FAF8F5] p-3.5 sm:p-6 rounded-xl border border-[#E4DED7] shadow-xs hover:shadow-md hover:border-[#8B1E2D]/40 transition-all duration-200 flex flex-col justify-between min-w-0"
               >
                 {/* Metric Card Top */}
                 <div className="flex items-start justify-between gap-2">
@@ -306,9 +306,9 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
                 {/* Metric Number */}
                 <div className="mt-4">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-serif font-bold text-3xl sm:text-4xl text-[#161211] tabular-nums tracking-tight">
+                    <span className="font-serif font-bold text-2xl sm:text-4xl text-[#161211] tabular-nums tracking-tight">
                       {stat.isPercentage
-                        ? (displayedVal).toFixed(1)
+                        ? formatNumber(displayedVal.toFixed(1), lang)
                         : formatNumber(displayedVal, lang)}
                     </span>
                     {stat.isPercentage && <span className="font-serif font-bold text-2xl text-[#8B1E2D]">%</span>}
@@ -319,7 +319,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
                 </div>
 
                 {/* Bottom Meta & Attribution */}
-                <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex items-center justify-between text-[11px] text-[#6B635E]">
+                <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#6B635E]">
                   <span className="font-medium inline-flex items-center gap-1 text-[10px] bg-white px-2 py-0.5 rounded border border-[#E4DED7] text-[#26211F]">
                     {stat.badge}
                   </span>

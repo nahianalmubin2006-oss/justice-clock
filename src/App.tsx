@@ -180,7 +180,6 @@ export default function App() {
       <Navbar
         lang={lang}
         onToggleLang={handleToggleLang}
-        onOpenAdmin={handleOpenAdmin}
       />
 
       <main id="main" className="flex-1">
@@ -216,7 +215,6 @@ export default function App() {
           cases={liveCases}
           isDbLoaded={isDbLoaded}
           onOpenDetails={(c) => setSelectedCase(c)}
-          onOpenAdmin={handleOpenAdmin}
         />
 
         {/* G. Data Source Transparency & Integrity Verification */}
@@ -240,6 +238,7 @@ export default function App() {
         onSetLang={handleSetLang}
         onOpenPrivacy={() => setInfoType('privacy')}
         onOpenDisclaimer={() => setInfoType('disclaimer')}
+        onOpenAdmin={handleOpenAdmin}
       />
 
       {/* Interactive Modals */}

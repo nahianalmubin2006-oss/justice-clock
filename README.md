@@ -188,4 +188,4 @@ Correction requests are written directly to the Firestore `correctionRequests` c
 ---
 
 ## License
-MIT © 2026 Justice Clock Bangladesh
+[MIT](LICENSE) © 2026 Justice Clock Bangladesh
