@@ -193,7 +193,7 @@ export default function App() {
         />
 
         {/* B. Overview Stats counters synchronized with official judicial disclosures & live database */}
-        <Stats lang={lang} cases={liveCases} onToast={showToast} />
+        <Stats lang={lang} cases={liveCases} />
 
         {/* C. Court-Wise & Regional Judicial Analytics and Trends */}
         <JudicialVisualizations lang={lang} />

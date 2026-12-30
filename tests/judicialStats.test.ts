@@ -17,7 +17,6 @@ import {
   calculateClearanceRate,
   OFFICIAL_SUMMARY_STATS,
   OFFICIAL_COURT_CASELOADS,
-  OFFICIAL_DIVISION_CASELOADS,
   OFFICIAL_YEARLY_TRENDS,
   OFFICIAL_DATA_SOURCES,
   getJudicialStatsData,
@@ -28,6 +27,7 @@ import {
   JUDICIAL_KEYWORDS,
   getPublicNewsArticles,
 } from '../src/server/newsDiscovery';
+import { getTimeParts, parseDhaka } from '../src/utils/time';
 
 describe('Judicial Clearance Rate Calculations', () => {
   it('correctly calculates clearance rate for positive numbers and rounds to 2 decimal places', () => {
@@ -85,30 +85,32 @@ describe('Official Judicial Statistics Normalization', () => {
     expect(drive.clearanceRate).toBeGreaterThan(100);
   });
 
-  it('contains data for all 8 administrative divisions of Bangladesh totaling 100%', () => {
-    expect(OFFICIAL_DIVISION_CASELOADS).toHaveLength(8);
-
-    const requiredDivisions = [
-      'dhaka',
-      'chattogram',
-      'rajshahi',
-      'khulna',
-      'sylhet',
-      'rangpur',
-      'barishal',
-      'mymensingh',
-    ];
-
-    const presentDivisions = OFFICIAL_DIVISION_CASELOADS.map((d) => d.division);
-    for (const div of requiredDivisions) {
-      expect(presentDivisions).toContain(div as any);
+  it('has civil and criminal counts that add up to the total for the same date', () => {
+    for (const c of OFFICIAL_COURT_CASELOADS) {
+      expect(c.split.civil + c.split.criminal).toBe(c.split.total);
+      if (c.split.asOf === c.reportingDate) expect(c.split.total).toBe(c.pending);
     }
+    const nationwide = OFFICIAL_COURT_CASELOADS.reduce((sum, c) => sum + c.split.total, 0);
+    expect(nationwide).toBe(OFFICIAL_SUMMARY_STATS.totalPendingNationwide);
+  });
 
-    const totalPercentage = OFFICIAL_DIVISION_CASELOADS.reduce(
-      (sum, d) => sum + d.percentageOfNational,
-      0
-    );
-    expect(Math.round(totalPercentage)).toBe(100);
+  it('starts 2026 from the reported end-of-2025 backlog', () => {
+    const { appellate, highCourt, pendingStart, pendingEnd } = OFFICIAL_SUMMARY_STATS.supremeCourtDrive2026;
+    const end2025 = (court: string) =>
+      OFFICIAL_YEARLY_TRENDS.find((t) => t.year === 2025 && t.court === court)?.pending;
+    expect(end2025('Appellate Division')).toBe(appellate.pendingStart);
+    expect(end2025('High Court Division')).toBe(highCourt.pendingStart);
+    expect(appellate.pendingStart + highCourt.pendingStart).toBe(pendingStart);
+    expect(appellate.pendingEnd + highCourt.pendingEnd).toBe(pendingEnd);
+  });
+
+  it('links every yearly figure to an article rather than a homepage', () => {
+    for (const t of OFFICIAL_YEARLY_TRENDS) {
+      expect(t.pending === null).toBe(t.pendingReport === null);
+      for (const r of [t.report, t.pendingReport]) {
+        if (r) expect(new URL(r.url).pathname.length).toBeGreaterThan(10);
+      }
+    }
   });
 
   it('verifies court caseload items have non-empty names and reporting dates', () => {
@@ -142,7 +144,6 @@ describe('Data Source Transparency Registry', () => {
     const data = await getJudicialStatsData();
     expect(data.summary).toBeDefined();
     expect(data.courtCaseloads.length).toBeGreaterThan(0);
-    expect(data.divisionCaseloads.length).toBe(8);
     expect(data.sources.length).toBeGreaterThan(0);
   });
 
@@ -150,6 +151,24 @@ describe('Data Source Transparency Registry', () => {
     const res = await refreshJudicialStats(false);
     expect(res.success).toBe(true);
     expect(res.summary.totalPendingNationwide).toBe(4639476);
+  });
+});
+
+describe('Elapsed time', () => {
+  it('counts from midnight in Dhaka whatever the visitor time zone', () => {
+    const original = process.env.TZ;
+    try {
+      for (const tz of ['America/New_York', 'UTC', 'Asia/Dhaka']) {
+        process.env.TZ = tz;
+        const now = Date.parse('2026-01-02T01:00:00+06:00');
+        assert.deepEqual(getTimeParts('2026-01-01T00:00:00', now), { d: 1, h: 1, m: 0, s: 0 }, tz);
+        assert.equal(parseDhaka('2026-01-01'), Date.parse('2025-12-31T18:00:00Z'));
+        assert.equal(parseDhaka('2026-01-01T00:00:00Z'), Date.parse('2026-01-01T00:00:00Z'));
+      }
+    } finally {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    }
   });
 });
 

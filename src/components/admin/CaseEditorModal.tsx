@@ -195,7 +195,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
         internalNotes: internalNotes.trim(),
         createdAt: initialCase?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        updatedBy: 'authorized-admin',
+        updatedBy: 'admin',
         events,
         sources,
       };

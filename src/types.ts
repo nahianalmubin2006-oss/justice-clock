@@ -76,7 +76,7 @@ export interface DatabaseCase {
   verificationStatus: VerificationStatus;
   lastVerifiedAt: string;
   publicationStatus: PublicationStatus;
-  internalNotes?: string;
+  internalNotes?: string; // Stored in caseNotes/{id}, never in the public case document
   sourceUrls?: string[];
   createdAt: string;
   updatedAt: string;
@@ -207,15 +207,15 @@ export interface JudicialSummaryStats {
   };
   reportingDate: string;
   asOfDate: string;
-  lastSuccessfulFetch: string;
-  isStale: boolean;
-  status: 'current' | 'periodic' | 'stale' | 'unavailable';
-  sourceAttribution: string;
-  sourceUrl: string;
+}
+
+export interface PublishedReport {
+  publisher: string;
+  url: string;
 }
 
 export interface CourtWiseCaseload {
-  courtId: 'supreme_court_all' | 'appellate_division' | 'high_court_division' | 'subordinate_courts';
+  courtId: 'appellate_division' | 'high_court_division' | 'subordinate_courts';
   nameEn: string;
   nameBn: string;
   pending: number;
@@ -224,20 +224,9 @@ export interface CourtWiseCaseload {
   clearanceRate: number | null;
   reportingPeriod: string;
   reportingDate: string;
-  civilPending?: number;
-  criminalPending?: number;
-  notesEn: string;
-  notesBn: string;
-}
-
-export interface DivisionWiseCaseload {
-  division: District;
-  divisionNameEn: string;
-  divisionNameBn: string;
-  estimatedPending: number;
-  percentageOfNational: number;
-  activeTribunalsCount: number;
-  primaryCourts: string[];
+  // Civil/criminal counts can come from a different date than `pending`
+  split: { asOf: string; total: number; civil: number; criminal: number };
+  report: PublishedReport;
   notesEn: string;
   notesBn: string;
 }
@@ -247,9 +236,10 @@ export interface YearlyTrend {
   court: string;
   filings: number | null;
   disposals: number;
-  pending: number;
+  pending: number | null;
   clearanceRate: number | null;
-  notes: string;
+  report: PublishedReport;
+  pendingReport: PublishedReport | null;
 }
 
 export interface DataSourceStatus {
@@ -257,9 +247,10 @@ export interface DataSourceStatus {
   name: string;
   category: 'official_judiciary' | 'parliament_record' | 'news_feed';
   url: string;
-  reportingDate: string;
-  lastCheckedAt: string;
-  status: 'current' | 'periodic' | 'delayed' | 'stale' | 'unavailable';
+  report?: PublishedReport;
+  reportingDate: string | null;
+  lastCheckedAt: string | null;
+  status: 'unchecked' | 'reachable' | 'unreachable';
   coverage: string;
   coverageBn: string;
   updateFrequency: string;

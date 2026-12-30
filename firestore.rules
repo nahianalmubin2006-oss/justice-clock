@@ -46,6 +46,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin() && isValidId(caseId);
     }
 
+    // Private notes about a case, kept apart because published cases are public
+    match /caseNotes/{caseId} {
+      allow get: if isAdmin();
+      allow list: if isMasterAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(caseId);
+    }
+
     // Case Events (Timeline)
     match /caseEvents/{eventId} {
       allow get: if resource.data.visibility == 'public' || isAdmin();

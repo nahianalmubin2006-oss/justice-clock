@@ -52,7 +52,7 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
               <span>{lang === 'bn' ? 'সরাসরি অতিবাহিত সময়' : 'Real-time Elapsed Chronometer'}</span>
             </span>
             <span className="text-xs font-mono text-[#6B635E]">
-              Ref: {c.date}T00:00:00
+              {c.date} 00:00 ({lang === 'bn' ? 'ঢাকা' : 'Dhaka'})
             </span>
           </div>
           <LiveTimer isoDate={`${c.date}T00:00:00`} now={now} small={false} lang={lang} />

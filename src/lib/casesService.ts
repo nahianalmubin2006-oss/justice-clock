@@ -3,8 +3,11 @@ import {
   doc,
   getDocs,
   setDoc,
+  getDoc,
+  writeBatch,
+  deleteField,
+  limit,
   updateDoc,
-  deleteDoc,
   query,
   where,
   onSnapshot,
@@ -157,10 +160,9 @@ export async function saveCase(
   caseData: Partial<DatabaseCase> & { id: string }
 ): Promise<void> {
   const docRef = doc(db, 'cases', caseData.id);
-  const userEmail = auth.currentUser?.email || 'authorized-admin';
   const now = new Date().toISOString();
 
-  const payload: DatabaseCase = {
+  const payload: Omit<DatabaseCase, 'internalNotes'> = {
     id: caseData.id,
     titleBn: caseData.titleBn || 'শিরোনামহীন মামলা',
     titleEn: caseData.titleEn || 'Untitled Case',
@@ -175,17 +177,22 @@ export async function saveCase(
     verificationStatus: caseData.verificationStatus || 'partial',
     lastVerifiedAt: caseData.lastVerifiedAt || now.split('T')[0],
     publicationStatus: caseData.publicationStatus || 'draft',
-    internalNotes: caseData.internalNotes || '',
     sourceUrls: caseData.sourceUrls || [],
     createdAt: caseData.createdAt || now,
     updatedAt: now,
-    updatedBy: userEmail,
+    updatedBy: 'admin', // public field: the audit log records who made the change
     events: caseData.events || [],
     sources: caseData.sources || [],
   };
 
   try {
-    await setDoc(docRef, payload, { merge: true });
+    const batch = writeBatch(db);
+    // Published case documents are public, so notes live in their own admin-only collection
+    batch.set(docRef, { ...payload, internalNotes: deleteField() }, { merge: true });
+    if (caseData.internalNotes !== undefined) {
+      batch.set(doc(db, 'caseNotes', caseData.id), { notes: caseData.internalNotes, updatedAt: now });
+    }
+    await batch.commit();
     await logAdminActivity(
       caseData.createdAt ? 'UPDATE_CASE' : 'CREATE_CASE',
       'case',
@@ -197,11 +204,55 @@ export async function saveCase(
   }
 }
 
+// Read a case's private notes, including notes still stored in the public document by older versions
+export async function getCaseNotes(c: DatabaseCase): Promise<string> {
+  const snap = await getDoc(doc(db, 'caseNotes', c.id));
+  return snap.exists() ? snap.data().notes || '' : c.internalNotes || '';
+}
+
+// Move notes out of public case documents written by older versions
+export async function moveNotesToPrivate(cases: DatabaseCase[]): Promise<number> {
+  const exposed = cases.filter((c) => c.internalNotes !== undefined);
+  const batch = writeBatch(db);
+  for (const c of exposed) {
+    if (c.internalNotes) {
+      batch.set(doc(db, 'caseNotes', c.id), {
+        notes: c.internalNotes,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    batch.update(doc(db, 'cases', c.docId || c.id), {
+      internalNotes: deleteField(),
+      updatedBy: 'admin',
+    });
+  }
+  await batch.commit();
+  await logAdminActivity('MOVE_NOTES', 'case', 'all', `Moved private notes for ${exposed.length} cases`);
+  return exposed.length;
+}
+
+// Subscribe to the most recent admin activity
+export function subscribeToAuditLog(
+  callback: (items: AdminActivityItem[]) => void,
+  onError?: (err: Error) => void
+): Unsubscribe {
+  return onSnapshot(
+    query(collection(db, 'adminActivity'), orderBy('timestamp', 'desc'), limit(100)),
+    (snapshot) => callback(snapshot.docs.map((d) => d.data() as AdminActivityItem)),
+    (error) => {
+      console.warn('Audit log listener error:', error);
+      if (onError) onError(error);
+    }
+  );
+}
+
 // Delete a case
 export async function deleteCaseRecord(caseId: string): Promise<void> {
   try {
-    const docRef = doc(db, 'cases', caseId);
-    await deleteDoc(docRef);
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'cases', caseId));
+    batch.delete(doc(db, 'caseNotes', caseId));
+    await batch.commit();
     await logAdminActivity('DELETE_CASE', 'case', caseId, `Deleted case ${caseId}`);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `cases/${caseId}`);
@@ -241,7 +292,6 @@ export async function seedInitialDatabase(): Promise<number> {
       verificationStatus: c.ver,
       lastVerifiedAt: c.verified || '2026-10-01',
       publicationStatus: 'draft',
-      internalNotes: 'Fictional demo data. Do not publish as a real case.',
       createdAt: now,
       updatedAt: now,
       updatedBy: 'system-initialization',

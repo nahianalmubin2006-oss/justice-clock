@@ -18,6 +18,9 @@ import {
   deleteCaseRecord,
   seedInitialDatabase,
   subscribeToCorrections,
+  subscribeToAuditLog,
+  getCaseNotes,
+  moveNotesToPrivate,
   updateCorrectionStatus,
 } from '../../lib/casesService';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -77,6 +80,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AdminActivityItem[]>([]);
+  const [auditError, setAuditError] = useState(false);
 
   // Filters for cases
   const [searchQuery, setSearchQuery] = useState('');
@@ -146,6 +150,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!currentUser) return;
     return subscribeToCorrections(setCorrections, () => setCorrectionsError(true));
   }, [currentUser]);
+
+  // Subscribe to the audit log when signed in
+  useEffect(() => {
+    setAuditLogs([]);
+    setAuditError(false);
+    if (!currentUser) return;
+    return subscribeToAuditLog(setAuditLogs, () => setAuditError(true));
+  }, [currentUser]);
+
+  const RULES_HINT = 'Check that the latest firestore.rules are published.';
+
+  const handleEditCase = async (c: DatabaseCase) => {
+    try {
+      const internalNotes = await getCaseNotes(c);
+      setEditingCase({ ...c, internalNotes });
+      setEditorOpen(true);
+    } catch {
+      onToast(`Could not load the private notes for ${c.id}. ${RULES_HINT}`);
+    }
+  };
+
+  const handleTogglePublish = async (c: DatabaseCase) => {
+    const newStatus = c.publicationStatus === 'published' ? 'draft' : 'published';
+    try {
+      await saveCase({
+        ...c,
+        internalNotes: c.internalNotes || undefined,
+        publicationStatus: newStatus,
+      });
+      onToast(`Case ${c.id} is now ${newStatus}.`);
+    } catch {
+      onToast(`Could not update ${c.id}. ${RULES_HINT}`);
+    }
+  };
+
+  const handleDeleteCase = async (c: DatabaseCase) => {
+    if (!window.confirm(`Are you sure you want to delete case ${c.id}?`)) return;
+    try {
+      await deleteCaseRecord(c.id);
+      onToast(`Case ${c.id} deleted.`);
+    } catch {
+      onToast(`Could not delete ${c.id}. ${RULES_HINT}`);
+    }
+  };
+
+  const casesWithPublicNotes = allCases.filter((c) => c.internalNotes !== undefined);
+
+  const handleMoveNotes = async () => {
+    try {
+      const count = await moveNotesToPrivate(allCases);
+      onToast(`Moved private notes out of ${count} case records.`);
+    } catch {
+      onToast(`Could not move the notes. ${RULES_HINT}`);
+    }
+  };
 
   const handleCorrectionStatus = async (
     id: string,
@@ -403,6 +462,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             <FileCheck2 size={17} /> Public Corrections
           </button>
+          <button
+            onClick={() => setActiveTab('audit')}
+            className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center gap-2.5 transition-colors ${
+              activeTab === 'audit'
+                ? 'bg-[#8B1E2D] text-white shadow-xs'
+                : 'text-[#26211F] hover:bg-white'
+            }`}
+          >
+            <History size={17} /> Audit Log
+          </button>
 
           {/* Quick Database Seeder */}
           <div className="pt-6 border-t border-[#E4DED7] mt-6">
@@ -413,7 +482,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <Database size={14} /> Add Demo Cases (drafts)
             </button>
             <p className="text-[11px] text-[#6B635E] mt-1.5 px-1 leading-relaxed">
-              Populates Firestore with initial verified cases if database is empty.
+              Adds fictional sample cases as unpublished drafts.
             </p>
           </div>
         </aside>
@@ -534,6 +603,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
 
+              {casesWithPublicNotes.length > 0 && (
+                <div className="p-4 rounded-lg border border-amber-300 bg-amber-50 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3">
+                  <span>
+                    {casesWithPublicNotes.length} case records still store internal notes where the
+                    public can read them.
+                  </span>
+                  <button onClick={handleMoveNotes} className="btn-primary !py-1.5 !px-3 text-xs">
+                    Make notes private
+                  </button>
+                </div>
+              )}
+
               {/* Filters */}
               <div className="grid sm:grid-cols-3 gap-3">
                 <div className="relative sm:col-span-2">
@@ -618,21 +699,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                       <div className="flex items-center gap-2 self-end sm:self-center">
                         <button
-                          onClick={() => {
-                            setEditingCase(c);
-                            setEditorOpen(true);
-                          }}
+                          onClick={() => handleEditCase(c)}
                           className="btn-ghost !py-1.5 !px-3 text-xs flex items-center gap-1"
                         >
                           <Edit size={13} /> Edit
                         </button>
                         <button
-                          onClick={async () => {
-                            const newStatus =
-                              c.publicationStatus === 'published' ? 'draft' : 'published';
-                            await saveCase({ ...c, publicationStatus: newStatus });
-                            onToast(`Case ${c.id} is now ${newStatus}.`);
-                          }}
+                          onClick={() => handleTogglePublish(c)}
                           className={`btn-ghost !py-1.5 !px-2.5 text-xs ${
                             c.publicationStatus === 'published'
                               ? 'text-amber-800 hover:bg-amber-50'
@@ -642,12 +715,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           {c.publicationStatus === 'published' ? 'Unpublish' : 'Publish'}
                         </button>
                         <button
-                          onClick={async () => {
-                            if (window.confirm(`Are you sure you want to delete case ${c.id}?`)) {
-                              await deleteCaseRecord(c.id);
-                              onToast(`Case ${c.id} deleted.`);
-                            }
-                          }}
+                          onClick={() => handleDeleteCase(c)}
                           className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"
                           title="Delete case"
                         >
@@ -895,6 +963,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           Contact: {item.contactEmail}
                         </p>
                       )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {/* TAB 6: AUDIT LOG */}
+          {activeTab === 'audit' && (
+            <div className="space-y-5">
+              <div>
+                <h2 className="font-serif font-bold text-2xl text-[#26211F]">Audit Log</h2>
+                <p className="text-xs text-[#6B635E] mt-1">
+                  The latest 100 admin actions. Entries cannot be edited or deleted.
+                </p>
+              </div>
+              {auditLogs.length === 0 ? (
+                <p className="py-8 text-center text-sm text-[#6B635E] border border-dashed border-[#E4DED7] rounded-lg">
+                  {auditError
+                    ? 'Could not load the audit log. Only the superadmin account can view it.'
+                    : 'No admin actions recorded yet.'}
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#E4DED7] border border-[#E4DED7] rounded-lg text-xs">
+                  {auditLogs.map((log) => (
+                    <li key={log.id} className="p-3 flex flex-wrap justify-between gap-x-4 gap-y-1">
+                      <span className="text-[#26211F]">
+                        <strong>{log.action}</strong> · {log.details || log.targetId}
+                      </span>
+                      <span className="text-[#6B635E]">
+                        {log.userEmail} · {new Date(log.timestamp).toLocaleString()}
+                      </span>
                     </li>
                   ))}
                 </ul>

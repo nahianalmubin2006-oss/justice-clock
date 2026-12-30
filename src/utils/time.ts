@@ -5,8 +5,15 @@ export interface TimeParts {
   s: number;
 }
 
+// Dates without a time zone are Bangladesh dates (UTC+6, no daylight saving),
+// so every visitor sees the same elapsed time.
+export function parseDhaka(iso: string): number {
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(iso) && iso.includes('T')) return new Date(iso).getTime();
+  return new Date(`${iso.includes('T') ? iso : `${iso}T00:00:00`}+06:00`).getTime();
+}
+
 export function getTimeParts(targetIsoOrDate: string | Date, nowMs: number = Date.now()): TimeParts {
-  const targetMs = typeof targetIsoOrDate === 'string' ? new Date(targetIsoOrDate).getTime() : targetIsoOrDate.getTime();
+  const targetMs = typeof targetIsoOrDate === 'string' ? parseDhaka(targetIsoOrDate) : targetIsoOrDate.getTime();
   const diffMs = Math.max(0, nowMs - targetMs);
   const totalSeconds = Math.floor(diffMs / 1000);
 
@@ -19,7 +26,7 @@ export function getTimeParts(targetIsoOrDate: string | Date, nowMs: number = Dat
 }
 
 export function getApproxMonths(dateIso: string, nowMs: number = Date.now()): { years: number; months: number } {
-  const targetMs = new Date(dateIso).getTime();
+  const targetMs = parseDhaka(dateIso);
   const diffMs = Math.max(0, nowMs - targetMs);
   const totalMonths = Math.floor(diffMs / 2629800000); // 30.4375 days average
   return {

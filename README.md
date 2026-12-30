@@ -32,15 +32,14 @@ Unlike conventional static mockups, this platform connects to genuine public dis
 
 ## 2. Verified Data Sources
 
-Every statistic on the dashboard is grounded in official public publications:
+Court statistics are entered by hand in `src/server/judicialStatsService.ts` from official data reported in the press. They do not update automatically. When a new report comes out, update the numbers, the source link and `FIGURES_CHECKED_ON` in that file.
 
-| Source Name | Authoritative Body | Coverage & Exact Fields Provided | Update Frequency | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **Supreme Court PR & Administration** | Supreme Court of Bangladesh | Cases filed (`83,746`), disposed (`98,732`), net backlog reduction (`+14,986`), clearance rate (`117.89%`), division-wise breakdown (Appellate: `9,139` filed, `11,136` disposed; High Court: `74,607` filed, `87,596` disposed). | Periodic official bulletins (Latest: Jan 1 – Aug 31, 2026 drive) | Verified / Current |
-| **Ministry of Law, Justice & Parliamentary Affairs** | Jatiya Sangsad (Parliament Disclosures) | Nationwide total pending (`4,639,476`), subordinate courts backlog (`4,078,432`), civil/criminal split (`1,690,443` civil, `2,387,989` criminal), annual subordinate disposals (`275,084`). | Official parliamentary sessions & annual gazettes | Periodic Gazette |
-| **Judiciary Portal Bangladesh** | Supreme Court & Law Ministry | District court structures across 64 districts, active tribunals (Nari-O-Shishu, Cyber, Labour), cause list links. | Live public services portal | Active |
-| **BD Laws Portal** | Legislative & Parliamentary Affairs Division | Codified laws (CrPC, CPC, Penal Code, Special Powers Act, Digital Security Act / Cyber Security Act). | Continuous statutory repository | Active |
-| **National Media Feeds** | The Daily Star, Prothom Alo, Dhaka Tribune | Live RSS news headlines, publication timestamps, excerpts, and original article links covering crime and court rulings. | Ingested every 15–30 minutes | Live Stream |
+| Figures | Original source | Report used |
+| :--- | :--- | :--- |
+| Supreme Court filings, disposals and backlog, Jan 1 – Aug 31, 2026 | Supreme Court of Bangladesh | [The Financial Express](https://thefinancialexpress.com.bd/national/supreme-court-clears-nearly-99000-cases-in-first-eight-months-of-2026) |
+| Pending cases nationwide and civil/criminal split, Mar 31, 2026 | Law Minister's answer in parliament | [The Daily Star](https://www.thedailystar.net/news/the-parliament-watch/parliament/news/over-46-lakh-cases-pending-across-courts-bangladesh-law-minister-4218096) |
+| Yearly filings, disposals and year-end backlog, 2023–2025 | Supreme Court of Bangladesh | Linked in each table row |
+| News headlines | RSS feeds of The Daily Star, Prothom Alo and Dhaka Tribune | Fetched every 15 minutes |
 
 ---
 
@@ -74,7 +73,7 @@ The architecture builds on Express, Vite, React 19, and TypeScript with a clean 
 ```
 
 - **Server-Side Caching:** In-memory cache protects external government and media servers from repeated queries while serving fast responses to users.
-- **Graceful Fallback:** If an external server experiences temporary downtime, the backend preserves the last verified dataset, labels it as `delayed` or `stale`, and shows the exact timestamp.
+- **Graceful Fallback:** If news feeds are down, the last fetched articles are shown and marked as cached. If there are none, the site says news is unavailable.
 - **No Fabricated Real-Time Effects:** No simulated ticking numbers or random generator scripts are used for judicial case counts.
 
 ---
@@ -83,10 +82,10 @@ The architecture builds on Express, Vite, React 19, and TypeScript with a clean 
 
 - **National Judicial Metric Cards:** View total pending caseloads nationwide (`4.64M`), lower court backlogs, and the 2026 Supreme Court drive metrics (`98,732` disposals, `117.89%` clearance rate).
 - **Perspective Switcher:** Seamlessly toggle between Supreme Court 2026 Drive, National Backlog Overview, and Firestore Published Timelines.
-- **Court Hierarchy & Division Breakdown:** Interactive inspection of all 8 administrative divisions (Dhaka, Chattogram, Rajshahi, Khulna, Sylhet, Rangpur, Barishal, Mymensingh) with their regional court densities and specialized tribunals.
-- **Historical Dynamics (2023–2026):** Year-by-year trajectory for Appellate and High Court divisions showing the impact of special benches and backlog resolution drives.
+- **Court Breakdown:** Case numbers for the Appellate Division, High Court Division and lower courts.
+- **Historical Dynamics (2023–2026):** Yearly filings, disposals and year-end backlog for the Appellate and High Court divisions.
 - **Live Judicial Media Stream:** Curated news articles from *The Daily Star*, *Prothom Alo*, and *Dhaka Tribune* with direct links to original stories.
-- **Data Transparency Section:** Visible cards detailing source names, reporting dates, last health probe status, and links to official portals.
+- **Data Transparency Section:** Visible cards detailing source names, reporting dates, whether each official website responds, and links to official portals.
 - **Asia/Dhaka Live Digital Clock:** Local time in BST (`UTC+06:00`).
 - **Bilingual Interface:** Full English and Bengali (`বাংলা`) localization.
 
@@ -109,6 +108,7 @@ The architecture builds on Express, Vite, React 19, and TypeScript with a clean 
 - **SSRF Protection:** Feed URLs added by admins are resolved and rejected if they, or anything they redirect to, point to a private or reserved address.
 - **Rate-Limiting:** Public refresh endpoints include a 30-second cooldown per client to prevent denial-of-service against upstream sources.
 - **Zero-Trust Firestore Rules:** Strict Attribute-Based Access Control (ABAC) prevents unauthorized public writes while permitting public reads for published records and private submissions for correction requests.
+- **Private Case Notes:** Internal notes are stored in the admin-only `caseNotes` collection, never in public case records.
 - **Secret Hygiene:** All API keys (`GEMINI_API_KEY`) reside exclusively in server-side environment variables and are never transmitted to client browsers.
 
 ---
@@ -168,7 +168,7 @@ bun run build
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Health check, server uptime, and configuration status. |
-| `GET` | `/api/judicial-stats` | Normalized judicial summary, court caseloads, division breakdowns, and historical trends. |
+| `GET` | `/api/judicial-stats` | Judicial summary, court caseloads, and historical trends. |
 | `GET` | `/api/judicial-stats/sources` | Live probe status of official data sources. |
 | `POST` | `/api/judicial-stats/refresh` | Rate-limited trigger to re-check source statuses and refresh cached news. |
 | `GET` | `/api/news/public` | Cached judicial news articles from verified national media. |
