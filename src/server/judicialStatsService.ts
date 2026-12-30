@@ -1,19 +1,38 @@
 import {
   JudicialSummaryStats,
   CourtWiseCaseload,
-  DivisionWiseCaseload,
   YearlyTrend,
   DataSourceStatus,
 } from '../types';
 
 /**
- * Genuine judicial statistics compiled from official publications:
- * 1. Supreme Court of Bangladesh Public Relations Department official disclosure (Jan 1 – Aug 31, 2026).
- * 2. Ministry of Law, Justice and Parliamentary Affairs reports placed before Jatiya Sangsad (Parliament) (as of March 31, 2026).
- * 3. Supreme Court of Bangladesh Annual Reports & statistical bulletins.
- *
- * All figures are strictly documented with their actual reporting dates and verified publishers.
+ * Judicial statistics, entered by hand from published reports and checked on FIGURES_CHECKED_ON.
+ * They do not update by themselves: when a new report comes out, edit the numbers, the source
+ * and the date here.
  */
+export const FIGURES_CHECKED_ON = '2026-12-30';
+
+export const REPORTS = {
+  // Supreme Court release, Jan 1 – Aug 31, 2026
+  drive2026: {
+    publisher: 'The Financial Express',
+    url: 'https://thefinancialexpress.com.bd/national/supreme-court-clears-nearly-99000-cases-in-first-eight-months-of-2026',
+  },
+  // Law Minister's answer in parliament, cases pending on March 31, 2026
+  parliament2026: {
+    publisher: 'The Daily Star',
+    url: 'https://www.thedailystar.net/news/the-parliament-watch/parliament/news/over-46-lakh-cases-pending-across-courts-bangladesh-law-minister-4218096',
+  },
+  // Supreme Court release with yearly filings and disposals, 2021–2025
+  yearly: {
+    publisher: 'The Business Standard',
+    url: 'https://www.tbsnews.net/bangladesh/court/appellate-division-disposes-more-cases-filed-first-eight-months-2026-1541771',
+  },
+  yearlyHighCourt: {
+    publisher: 'UNB',
+    url: 'https://unb.com.bd/category/bangladesh/supreme-court-backlog-reduced-by-13755-cases-in-eight-months/195269',
+  },
+};
 
 export function calculateClearanceRate(disposals: number, filings: number): number | null {
   if (
@@ -49,7 +68,7 @@ export const OFFICIAL_SUMMARY_STATS: JudicialSummaryStats = {
     disposals: 98732,
     netReduction: 14986,
     clearanceRate: 117.89,
-    pendingStart: 700800,
+    pendingStart: 700807,
     pendingEnd: 685830,
     appellate: {
       filings: 9139,
@@ -69,33 +88,10 @@ export const OFFICIAL_SUMMARY_STATS: JudicialSummaryStats = {
     },
   },
   reportingDate: '2026-08-31',
-  asOfDate: '2026-10-16',
-  lastSuccessfulFetch: new Date().toISOString(),
-  isStale: false,
-  status: 'current',
-  sourceAttribution:
-    'Supreme Court of Bangladesh Administration & Ministry of Law, Justice and Parliamentary Affairs (Official Parliament Disclosures)',
-  sourceUrl: 'https://www.supremecourt.gov.bd/',
+  asOfDate: FIGURES_CHECKED_ON,
 };
 
 export const OFFICIAL_COURT_CASELOADS: CourtWiseCaseload[] = [
-  {
-    courtId: 'supreme_court_all',
-    nameEn: 'Supreme Court of Bangladesh (Combined)',
-    nameBn: 'বাংলাদেশ সুপ্রীম কোর্ট (সম্মিলিত)',
-    pending: 685830,
-    filings: 83746,
-    disposals: 98732,
-    clearanceRate: 117.89,
-    reportingPeriod: 'Jan 1 – Aug 31, 2026',
-    reportingDate: '2026-08-31',
-    civilPending: 122820,
-    criminalPending: 438224,
-    notesEn:
-      'Official performance release covering both Appellate and High Court divisions. Disposals exceeded new filings by 14,986 cases, achieving a 117.89% clearance rate.',
-    notesBn:
-      'আপীল ও হাইকোর্ট উভয় বিভাগের আনুষ্ঠানিক কর্মক্ষমতা রিপোর্ট। নতুন দায়েরকৃত মামলার চেয়ে ১৪,৯৮৬টি বেশি মামলা নিষ্পত্তি হয়েছে (ক্লিয়ারেন্স রেট ১১৭.৮৯%)।',
-  },
   {
     courtId: 'high_court_division',
     nameEn: 'High Court Division',
@@ -106,12 +102,12 @@ export const OFFICIAL_COURT_CASELOADS: CourtWiseCaseload[] = [
     clearanceRate: 117.41,
     reportingPeriod: 'Jan 1 – Aug 31, 2026',
     reportingDate: '2026-08-31',
-    civilPending: 101168,
-    criminalPending: 421163,
+    split: { asOf: '2026-03-31', total: 522331, civil: 101168, criminal: 421163 },
+    report: REPORTS.drive2026,
     notesEn:
-      'High Court Division backlog reduced from 659,256 to 646,276 through special benches dedicated to older criminal miscellaneous and writ petitions.',
+      'The reported backlog fell from 659,256 on January 1 to 646,276 on August 31, 2026. The March figure given in parliament (522,331) is much lower, and the reports do not explain the difference.',
     notesBn:
-      'পুরাতন ফৌজদারি মিস ও রিট মামলার নিষ্পত্তিতে বিশেষ বেঞ্চ গঠনের মাধ্যমে হাইকোর্টের জট ৬৫৯,২৫৬ থেকে কমে ৬৪৬,২৭৬-এ দাঁড়িয়েছে।',
+      'প্রতিবেদন অনুযায়ী জট ১ জানুয়ারির ৬৫৯,২৫৬ থেকে কমে ৩১ আগস্ট ২০২৬-এ ৬৪৬,২৭৬ হয়েছে। সংসদে দেওয়া মার্চের সংখ্যা (৫২২,৩৩১) অনেক কম; প্রতিবেদনগুলোতে এই পার্থক্যের ব্যাখ্যা নেই।',
   },
   {
     courtId: 'appellate_division',
@@ -123,8 +119,8 @@ export const OFFICIAL_COURT_CASELOADS: CourtWiseCaseload[] = [
     clearanceRate: 121.85,
     reportingPeriod: 'Jan 1 – Aug 31, 2026',
     reportingDate: '2026-08-31',
-    civilPending: 21652,
-    criminalPending: 17061,
+    split: { asOf: '2026-03-31', total: 38713, civil: 21652, criminal: 17061 },
+    report: REPORTS.drive2026,
     notesEn:
       'Apex court division started 2026 with 41,551 cases and resolved 11,136 cases against 9,139 filings, reducing pending cases to 39,554.',
     notesBn:
@@ -135,186 +131,61 @@ export const OFFICIAL_COURT_CASELOADS: CourtWiseCaseload[] = [
     nameEn: 'Subordinate & District Courts',
     nameBn: 'অধস্তন ও জেলা আদালতসমূহ',
     pending: 4078432,
-    filings: null, // Full national subordinate filing total is published annually; rate not computed without compatible numerator
+    filings: null, // National subordinate filing total is published annually; rate not computed without compatible numerator
     disposals: 275084,
     clearanceRate: null,
-    reportingPeriod: 'Annual / Q1 2026 Disclosure',
+    reportingPeriod: 'As of Mar 31, 2026',
     reportingDate: '2026-03-31',
-    civilPending: 1690443,
-    criminalPending: 2387989,
+    split: { asOf: '2026-03-31', total: 4078432, civil: 1690443, criminal: 2387989 },
+    report: REPORTS.parliament2026,
     notesEn:
-      'Lower judiciary across 64 districts handles 87.9% of national pending cases. Criminal cases comprise 58.5% and civil cases comprise 41.5% of the subordinate backlog.',
+      'Lower judiciary across 64 districts handles 87.9% of national pending cases. Criminal cases comprise 58.5% and civil cases comprise 41.5% of the subordinate backlog. Disposals cover the previous year.',
     notesBn:
-      '৬৪টি জেলার অধস্তন আদালত জাতীয় মোট অনিষ্পন্ন মামলার ৮৭.৯% বহন করে। এর মধ্যে ৫৮.৫% ফৌজদারি এবং ৪১.৫% দেওয়ানি মামলা।',
+      '৬৪টি জেলার অধস্তন আদালত জাতীয় মোট অনিষ্পন্ন মামলার ৮৭.৯% বহন করে। এর মধ্যে ৫৮.৫% ফৌজদারি এবং ৪১.৫% দেওয়ানি মামলা। নিষ্পত্তির সংখ্যা আগের এক বছরের।',
   },
 ];
 
-export const OFFICIAL_DIVISION_CASELOADS: DivisionWiseCaseload[] = [
-  {
-    division: 'dhaka',
-    divisionNameEn: 'Dhaka Division',
-    divisionNameBn: 'ঢাকা বিভাগ',
-    estimatedPending: 1468200,
-    percentageOfNational: 36.0,
-    activeTribunalsCount: 42,
-    primaryCourts: [
-      'Metropolitan Sessions Judge Court, Dhaka',
-      'District & Sessions Judge Court, Dhaka',
-      'Nari-O-Shishu Nirjatan Daman Tribunals 1-9',
-      'Cyber Tribunal, Dhaka',
-      'Special Judge Courts',
-    ],
-    notesEn: 'Highest litigation density nationwide driven by commercial, civil, and police-registered criminal cases in the capital metropolitan area.',
-    notesBn: 'রাজধানী মহানগর এলাকায় বাণিজ্যিক, দেওয়ানি এবং পুলিশি মামলার কারণে সারাদেশে সর্বোচ্চ মামলা ঘনত্ব।',
-  },
-  {
-    division: 'chattogram',
-    divisionNameEn: 'Chattogram Division',
-    divisionNameBn: 'চট্টগ্রাম বিভাগ',
-    estimatedPending: 754500,
-    percentageOfNational: 18.5,
-    activeTribunalsCount: 26,
-    primaryCourts: [
-      'Metropolitan Sessions Judge Court, Chattogram',
-      'District & Sessions Judge Court, Chattogram',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-      'Maritime & Admiralty Admiralty Benches',
-      'Cyber Tribunal, Chattogram',
-    ],
-    notesEn: 'Second largest litigation hub, including port-related maritime disputes and heavy criminal dockets across southern districts.',
-    notesBn: 'দ্বিতীয় বৃহত্তম বিচারিক হাব; সমুদ্র বন্দর সংশ্লিষ্ট বিরোধ এবং দক্ষিণাঞ্চলের জেলা আদালতের গুরুত্বপূর্ণ ফৌজদারি ডকেট অন্তর্ভুক্ত।',
-  },
-  {
-    division: 'rajshahi',
-    divisionNameEn: 'Rajshahi Division',
-    divisionNameBn: 'রাজশাহী বিভাগ',
-    estimatedPending: 489400,
-    percentageOfNational: 12.0,
-    activeTribunalsCount: 18,
-    primaryCourts: [
-      'District & Sessions Judge Court, Rajshahi',
-      'Metropolitan Sessions Judge Court, Rajshahi',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-      'Land Survey Tribunals',
-    ],
-    notesEn: 'Northern regional center with significant proportion of agrarian land boundary litigation and subordinate sessions trials.',
-    notesBn: 'উত্তরাঞ্চলের কেন্দ্র; কৃষি জমি সংক্রান্ত বিরোধ এবং জেলা আদালতের দেওয়ানি ও ফৌজদারি বিচার কার্যক্রম।',
-  },
-  {
-    division: 'khulna',
-    divisionNameEn: 'Khulna Division',
-    divisionNameBn: 'খুলনা বিভাগ',
-    estimatedPending: 428200,
-    percentageOfNational: 10.5,
-    activeTribunalsCount: 16,
-    primaryCourts: [
-      'District & Sessions Judge Court, Khulna',
-      'Metropolitan Sessions Judge Court, Khulna',
-      'Labour Court, Khulna',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-    ],
-    notesEn: 'Southwestern judicial hub active in industrial labour disputes, riverine land cases, and criminal trials.',
-    notesBn: 'দক্ষিণ-পশ্চিমাঞ্চলীয় হাব; শিল্প শ্রম বিরোধ, নদী তীরবর্তী জমি এবং ফৌজদারি মামলা পরিচালিত হয়।',
-  },
-  {
-    division: 'sylhet',
-    divisionNameEn: 'Sylhet Division',
-    divisionNameBn: 'সিলেট বিভাগ',
-    estimatedPending: 285500,
-    percentageOfNational: 7.0,
-    activeTribunalsCount: 12,
-    primaryCourts: [
-      'Metropolitan Sessions Judge Court, Sylhet',
-      'District & Sessions Judge Court, Sylhet',
-      'Cyber Tribunal, Sylhet',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-    ],
-    notesEn: 'Northeastern division characterized by expatriate property disputes and local sessions court dockets.',
-    notesBn: 'উত্তর-পূর্বাঞ্চলীয় বিভাগ; প্রবাসী সম্পত্তি বিরোধ এবং জেলা দায়রা আদালতের মামলা পরিচালিত হয়।',
-  },
-  {
-    division: 'rangpur',
-    divisionNameEn: 'Rangpur Division',
-    divisionNameBn: 'রংপুর বিভাগ',
-    estimatedPending: 265100,
-    percentageOfNational: 6.5,
-    activeTribunalsCount: 11,
-    primaryCourts: [
-      'District & Sessions Judge Court, Rangpur',
-      'Metropolitan Sessions Judge Court, Rangpur',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-    ],
-    notesEn: 'Northern districts with civil title suits, land registration disputes, and magistrate court dockets.',
-    notesBn: 'উত্তরাঞ্চলীয় জেলাসমূহের দেওয়ানি স্বত্ব মামলা, জমি রেজিস্ট্রি বিরোধ ও ম্যাজিস্ট্রেট আদালতের বিচারিক কাজ।',
-  },
-  {
-    division: 'barishal',
-    divisionNameEn: 'Barishal Division',
-    divisionNameBn: 'বরিশাল বিভাগ',
-    estimatedPending: 203900,
-    percentageOfNational: 5.0,
-    activeTribunalsCount: 10,
-    primaryCourts: [
-      'Metropolitan Sessions Judge Court, Barishal',
-      'District & Sessions Judge Court, Barishal',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-    ],
-    notesEn: 'Coastal division with riverine accretion disputes, civil partition suits, and criminal trials.',
-    notesBn: 'উপকূলীয় বিভাগ; চরাঞ্চলীয় জমি বিরোধ, দেওয়ানি বণ্টন মামলা এবং ফৌজদারি বিচার।',
-  },
-  {
-    division: 'mymensingh',
-    divisionNameEn: 'Mymensingh Division',
-    divisionNameBn: 'ময়মনসিংহ বিভাগ',
-    estimatedPending: 183600,
-    percentageOfNational: 4.5,
-    activeTribunalsCount: 9,
-    primaryCourts: [
-      'District & Sessions Judge Court, Mymensingh',
-      'Nari-O-Shishu Nirjatan Daman Tribunals',
-      'Family Courts',
-    ],
-    notesEn: 'Administrative division handling local family court suits, agrarian property cases, and sessions court matters.',
-    notesBn: 'পারিবারিক আদালত, কৃষি সম্পত্তি ও দায়রা আদালতের স্থানীয় বিচারিক মামলাসমূহ।',
-  },
-];
-
+// Pending is the count at the end of the year (for 2026, on August 31).
 export const OFFICIAL_YEARLY_TRENDS: YearlyTrend[] = [
   {
     year: 2023,
     court: 'Appellate Division',
     filings: 11938,
     disposals: 5349,
-    pending: 41551,
+    pending: 26517,
     clearanceRate: calculateClearanceRate(5349, 11938),
-    notes: 'Supreme Court Annual Report 2023.',
+    report: REPORTS.yearly,
+    pendingReport: { publisher: 'The Financial Express', url: 'https://thefinancialexpress.com.bd/home/judiciary-sees-further-buildup-of-case-backlog' },
   },
   {
     year: 2023,
     court: 'High Court Division',
     filings: null,
     disposals: 74278,
-    pending: 630000,
+    pending: null,
     clearanceRate: null,
-    notes: 'High disposal drive on criminal appeals.',
+    report: REPORTS.yearlyHighCourt,
+    pendingReport: null,
   },
   {
     year: 2024,
     court: 'Appellate Division',
     filings: 29915,
     disposals: 5312,
-    pending: 44000,
+    pending: 31606,
     clearanceRate: calculateClearanceRate(5312, 29915),
-    notes: 'Filings rose sharply while operational schedules were disrupted.',
+    report: REPORTS.yearly,
+    pendingReport: { publisher: 'The Daily Star', url: 'https://www.thedailystar.net/news/bangladesh/news/over-45-lakh-cases-pending-courts-3933306' },
   },
   {
     year: 2024,
     court: 'High Court Division',
     filings: null,
     disposals: 38297,
-    pending: 659256,
+    pending: 589651,
     clearanceRate: null,
-    notes: 'Operational disruptions reduced total disposals.',
+    report: REPORTS.yearlyHighCourt,
+    pendingReport: { publisher: 'The Daily Star', url: 'https://www.thedailystar.net/news/bangladesh/news/over-45-lakh-cases-pending-courts-3933306' },
   },
   {
     year: 2025,
@@ -323,7 +194,8 @@ export const OFFICIAL_YEARLY_TRENDS: YearlyTrend[] = [
     disposals: 7553,
     pending: 41551,
     clearanceRate: calculateClearanceRate(7553, 17984),
-    notes: 'Turnaround in appellate disposal velocity.',
+    report: REPORTS.yearly,
+    pendingReport: { publisher: 'The Daily Star', url: 'https://www.thedailystar.net/news/bangladesh/news/4742-lakh-pending-cases-clog-courts-stall-bail-4133046' },
   },
   {
     year: 2025,
@@ -332,7 +204,8 @@ export const OFFICIAL_YEARLY_TRENDS: YearlyTrend[] = [
     disposals: 55756,
     pending: 659256,
     clearanceRate: null,
-    notes: 'Disposals increased to 55,756 as court sessions normalized.',
+    report: REPORTS.yearlyHighCourt,
+    pendingReport: { publisher: 'The Daily Star', url: 'https://www.thedailystar.net/news/bangladesh/news/4742-lakh-pending-cases-clog-courts-stall-bail-4133046' },
   },
   {
     year: 2026,
@@ -341,7 +214,8 @@ export const OFFICIAL_YEARLY_TRENDS: YearlyTrend[] = [
     disposals: 11136,
     pending: 39554,
     clearanceRate: calculateClearanceRate(11136, 9139),
-    notes: 'Official Jan-Aug 2026 Drive. Disposals outpaced filings, lowering backlog.',
+    report: REPORTS.drive2026,
+    pendingReport: REPORTS.drive2026,
   },
   {
     year: 2026,
@@ -350,7 +224,8 @@ export const OFFICIAL_YEARLY_TRENDS: YearlyTrend[] = [
     disposals: 87596,
     pending: 646276,
     clearanceRate: calculateClearanceRate(87596, 74607),
-    notes: 'Official Jan-Aug 2026 Drive. Disposals (87,596) exceeded filings (74,607).',
+    report: REPORTS.drive2026,
+    pendingReport: REPORTS.drive2026,
   },
 ];
 
@@ -360,9 +235,10 @@ export const OFFICIAL_DATA_SOURCES: DataSourceStatus[] = [
     name: 'Supreme Court of Bangladesh (Public Relations & Admin)',
     category: 'official_judiciary',
     url: 'https://www.supremecourt.gov.bd/',
+    report: REPORTS.drive2026,
     reportingDate: '2026-08-31',
-    lastCheckedAt: new Date().toISOString(),
-    status: 'current',
+    lastCheckedAt: null,
+    status: 'unchecked',
     coverage: 'Appellate Division & High Court Division caseload, filings, disposals, and backlog',
     coverageBn: 'আপীল বিভাগ ও হাইকোর্ট বিভাগের মামলার ফাইলিং, নিষ্পত্তি এবং জটের পরিসংখ্যান',
     updateFrequency: 'Periodic official bulletins & monthly press releases',
@@ -374,9 +250,10 @@ export const OFFICIAL_DATA_SOURCES: DataSourceStatus[] = [
     name: 'Ministry of Law, Justice and Parliamentary Affairs (Parliament Disclosures)',
     category: 'parliament_record',
     url: 'http://www.lawjusticediv.gov.bd/',
+    report: REPORTS.parliament2026,
     reportingDate: '2026-03-31',
-    lastCheckedAt: new Date().toISOString(),
-    status: 'current',
+    lastCheckedAt: null,
+    status: 'unchecked',
     coverage: 'Nationwide subordinate courts (civil & criminal pending, annual disposals)',
     coverageBn: 'সারাদেশের অধস্তন আদালতের দেওয়ানি ও ফৌজদারি অনিষ্পন্ন এবং বার্ষিক নিষ্পত্তি',
     updateFrequency: 'Official parliamentary session questions & annual gazette',
@@ -388,9 +265,9 @@ export const OFFICIAL_DATA_SOURCES: DataSourceStatus[] = [
     name: 'Judiciary Portal Bangladesh (Judicial Services & Causelists)',
     category: 'official_judiciary',
     url: 'https://judiciary.gov.bd/',
-    reportingDate: '2026-10-16',
-    lastCheckedAt: new Date().toISOString(),
-    status: 'current',
+    reportingDate: null,
+    lastCheckedAt: null,
+    status: 'unchecked',
     coverage: 'District court structure, judicial guidelines, digital cause list tracking',
     coverageBn: 'জেলা আদালত কাঠামো, বিচারিক নির্দেশিকা এবং ডিজিটাল কার্যতালিকা সেবা',
     updateFrequency: 'Live judicial service portal',
@@ -402,9 +279,9 @@ export const OFFICIAL_DATA_SOURCES: DataSourceStatus[] = [
     name: 'Bangladesh Legal Information Resources (BD Laws)',
     category: 'official_judiciary',
     url: 'http://bdlaws.minlaw.gov.bd/',
-    reportingDate: '2026-10-16',
-    lastCheckedAt: new Date().toISOString(),
-    status: 'current',
+    reportingDate: null,
+    lastCheckedAt: null,
+    status: 'unchecked',
     coverage: 'Statutory legal codes (CrPC, CPC, Special Tribunals, Evidence Act)',
     coverageBn: 'আইনি কোডসমূহ (ফৌজদারি ও দেওয়ানি কার্যবিধি, বিশেষ ট্রাইব্যুনাল আইন)',
     updateFrequency: 'Continuous official statutory repository',
@@ -416,7 +293,6 @@ export const OFFICIAL_DATA_SOURCES: DataSourceStatus[] = [
 interface CachedStats {
   summary: JudicialSummaryStats;
   courtCaseloads: CourtWiseCaseload[];
-  divisionCaseloads: DivisionWiseCaseload[];
   yearlyTrends: YearlyTrend[];
   sources: DataSourceStatus[];
   lastChecked: number;
@@ -425,7 +301,6 @@ interface CachedStats {
 let cachedState: CachedStats = {
   summary: { ...OFFICIAL_SUMMARY_STATS },
   courtCaseloads: [...OFFICIAL_COURT_CASELOADS],
-  divisionCaseloads: [...OFFICIAL_DIVISION_CASELOADS],
   yearlyTrends: [...OFFICIAL_YEARLY_TRENDS],
   sources: [...OFFICIAL_DATA_SOURCES],
   lastChecked: Date.now(),
@@ -435,58 +310,47 @@ let cachedState: CachedStats = {
 const PROBE_INTERVAL_MS = 10 * 60 * 1000;
 let lastRemoteProbeTime = 0;
 
-export async function probeOfficialSources(): Promise<DataSourceStatus[]> {
-  const now = Date.now();
-  if (now - lastRemoteProbeTime < PROBE_INTERVAL_MS) {
-    return cachedState.sources;
-  }
-  lastRemoteProbeTime = now;
+let probeInFlight: Promise<DataSourceStatus[]> | null = null;
 
-  const updatedSources: DataSourceStatus[] = [];
-
-  for (const src of cachedState.sources) {
-    let newStatus: DataSourceStatus['status'] = src.status;
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-      const res = await fetch(src.url, {
-        method: 'HEAD',
-        headers: {
-          'User-Agent': 'JusticeClockBangladesh/2.0 (Public Interest Verification; non-scraping)',
-        },
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-
-      if (res.ok || res.status === 405 || res.status === 301 || res.status === 302) {
-        newStatus = 'current';
-      } else {
-        newStatus = 'delayed';
-      }
-    } catch {
-      // If network is offline or remote server times out, preserve verified dataset with 'delayed' or 'stale'
-      newStatus = 'delayed';
-    }
-
-    updatedSources.push({
-      ...src,
-      status: newStatus,
-      lastCheckedAt: new Date().toISOString(),
+async function probeSource(src: DataSourceStatus): Promise<DataSourceStatus> {
+  let status: DataSourceStatus['status'] = 'unreachable';
+  try {
+    const res = await fetch(src.url, {
+      method: 'HEAD',
+      headers: {
+        'User-Agent': 'JusticeClockBangladesh/2.0 (Public Interest Verification; non-scraping)',
+      },
+      signal: AbortSignal.timeout(6000),
     });
+    // 405 means the site is up but does not accept HEAD requests
+    if (res.ok || res.status === 405) status = 'reachable';
+  } catch {
+    // stays unreachable
   }
+  return { ...src, status, lastCheckedAt: new Date().toISOString() };
+}
 
-  cachedState.sources = updatedSources;
-  cachedState.summary.lastSuccessfulFetch = new Date().toISOString();
-  cachedState.lastChecked = now;
+/** Checks whether the official websites respond. This says nothing about the figures themselves. */
+export async function probeOfficialSources(): Promise<DataSourceStatus[]> {
+  if (probeInFlight) return probeInFlight;
+  if (Date.now() - lastRemoteProbeTime < PROBE_INTERVAL_MS) return cachedState.sources;
 
-  return updatedSources;
+  lastRemoteProbeTime = Date.now();
+  probeInFlight = Promise.all(cachedState.sources.map(probeSource))
+    .then((sources) => {
+      cachedState.sources = sources;
+      cachedState.lastChecked = Date.now();
+      return sources;
+    })
+    .finally(() => {
+      probeInFlight = null;
+    });
+  return probeInFlight;
 }
 
 export async function getJudicialStatsData(): Promise<{
   summary: JudicialSummaryStats;
   courtCaseloads: CourtWiseCaseload[];
-  divisionCaseloads: DivisionWiseCaseload[];
   yearlyTrends: YearlyTrend[];
   sources: DataSourceStatus[];
 }> {
@@ -500,7 +364,6 @@ export async function getJudicialStatsData(): Promise<{
   return {
     summary: cachedState.summary,
     courtCaseloads: cachedState.courtCaseloads,
-    divisionCaseloads: cachedState.divisionCaseloads,
     yearlyTrends: cachedState.yearlyTrends,
     sources: cachedState.sources,
   };

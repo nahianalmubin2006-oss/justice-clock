@@ -1,6 +1,6 @@
 {
   "name": "Justice Clock — Bangladesh",
-  "description": "Frontend prototype tracking time elapsed since reported incidents with bilingual English and Bengali support.",
+  "description": "See how much time has passed since reported incidents in Bangladesh, with published court statistics, in English and Bangla.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

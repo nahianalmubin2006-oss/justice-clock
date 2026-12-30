@@ -1,5 +1,6 @@
 import React from 'react';
 import { CaseItem, Language } from '../types';
+import { getRecordBadge, isDemoCase } from '../utils/caseLabels';
 import { I18N, formatDate, formatNumber } from '../data/i18n';
 import { STATUS_ICON } from '../data/cases';
 import { LiveTimer } from './LiveTimer';
@@ -92,8 +93,8 @@ export const CaseCard: React.FC<CaseCardProps> = ({
       ? t.p_month
       : t.unknown;
 
-  const isVerifiedRecord =
-    c.raw?.publicationStatus === 'published' || c.ver === 'verified';
+  const badge = getRecordBadge(c, lang);
+  const isDemo = isDemoCase(c);
 
   const verBadge = getVerBadge(c.ver);
   const VerIcon = verBadge.icon;
@@ -130,16 +131,12 @@ export const CaseCard: React.FC<CaseCardProps> = ({
         <div className="flex items-center justify-between gap-2">
           <span
             className={`text-[10px] font-sans font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border shadow-2xs ${
-              isVerifiedRecord
+              badge.verified
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                 : 'bg-amber-50 text-[#8B1E2D] border-amber-200'
             }`}
           >
-            {c.raw?.publicationStatus === 'published'
-              ? lang === 'bn'
-                ? 'যাচাইকৃত রেকর্ড'
-                : 'VERIFIED RECORD'
-              : t.demo_label}
+            {badge.text}
           </span>
 
           <span className="text-xs font-mono font-bold text-[#6B635E] bg-[#FAF8F5] px-2.5 py-0.5 rounded-md border border-[#E4DED7] shadow-2xs">
@@ -180,10 +177,12 @@ export const CaseCard: React.FC<CaseCardProps> = ({
             <span>{String((t as any)[`st_${c.status}`] || c.status)}</span>
           </span>
 
-          <span className={`badge ${verBadge.color}`}>
-            <VerIcon size={12} className="shrink-0" />
-            <span>{verBadge.label}</span>
-          </span>
+          {!isDemo && (
+            <span className={`badge ${verBadge.color}`}>
+              <VerIcon size={12} className="shrink-0" />
+              <span>{verBadge.label}</span>
+            </span>
+          )}
         </div>
 
         {/* Real-time Dynamic Live Chronometer */}
@@ -193,7 +192,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
         <div className="flex items-center gap-1.5 text-[11px] text-[#6B635E] truncate pt-0.5">
           <FileText size={12} className="shrink-0 text-[#8B1E2D]/70" />
           <span className="truncate">
-            {c.sources && c.sources.length > 0
+            {!isDemo && c.sources && c.sources.length > 0
               ? `${lang === 'bn' ? 'সূত্র' : 'Source'}: ${c.sources.map((s) => s.publisher).join(', ')}`
               : t.source}
           </span>

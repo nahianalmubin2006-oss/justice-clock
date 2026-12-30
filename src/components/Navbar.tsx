@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
 import { I18N } from '../data/i18n';
-import { Menu, X, ShieldCheck, Globe } from 'lucide-react';
+import { Menu, X, Globe } from 'lucide-react';
 
 interface NavbarProps {
   lang: Language;
   onToggleLang: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   lang,
   onToggleLang,
-  onOpenAdmin,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -98,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
           </nav>
 
-          {/* Action Zone: Language Switcher & Admin Portal */}
+          {/* Action Zone: Language Switcher */}
           <div className="flex items-center gap-3 shrink-0">
             {/* Segmented Tactile Language Switcher */}
             <button
@@ -108,15 +106,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Globe size={14} className="text-[#8B1E2D]" />
               <span className="font-bold">{lang === 'en' ? 'বাংলা' : 'EN'}</span>
-            </button>
-
-            {/* Admin Portal Button */}
-            <button
-              onClick={onOpenAdmin}
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#161211] text-[#FAF8F5] hover:bg-[#8B1E2D] rounded-lg text-xs font-semibold tracking-wide shadow-2xs hover:shadow-md active:scale-[0.98] transition-all whitespace-nowrap border border-black/20"
-            >
-              <ShieldCheck size={14} className="text-[#C29B38]" />
-              <span>{lang === 'bn' ? 'অ্যাডমিন পোর্টাল' : 'Admin Portal'}</span>
             </button>
 
             {/* Mobile Hamburger Button */}
@@ -183,21 +172,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               {t.nav_action}
             </a>
 
-            <div className="pt-3 border-t border-[#E4DED7] flex flex-col gap-2">
-              <button
-                onClick={() => {
-                  closeMobileMenu();
-                  onOpenAdmin();
-                }}
-                className="w-full text-left py-2.5 px-3 rounded-lg bg-[#161211] text-white font-semibold text-sm flex items-center justify-between"
-              >
-                <div className="flex items-center gap-2">
-                  <ShieldCheck size={16} className="text-[#C29B38]" />
-                  <span>{lang === 'bn' ? 'অ্যাডমিন পোর্টাল' : 'Admin Portal'}</span>
-                </div>
-                <span className="text-xs text-[#C29B38] font-mono">Sign In →</span>
-              </button>
-            </div>
           </nav>
         )}
     </header>

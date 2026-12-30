@@ -22,9 +22,7 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
   const t = I18N[lang];
   const [sources, setSources] = useState<DataSourceStatus[]>(OFFICIAL_DATA_SOURCES);
   const [loading, setLoading] = useState(false);
-  const [lastChecked, setLastChecked] = useState<string>(
-    new Date().toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US')
-  );
+  const checkedAt = sources[0]?.lastCheckedAt;
 
   const fetchSourceStatus = async () => {
     setLoading(true);
@@ -34,7 +32,6 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
         const json = await res.json();
         if (json.success && Array.isArray(json.sources)) {
           setSources(json.sources);
-          setLastChecked(new Date().toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US'));
         }
       }
     } catch {
@@ -50,28 +47,21 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
 
   const getStatusBadge = (status: DataSourceStatus['status']) => {
     switch (status) {
-      case 'current':
+      case 'reachable':
         return {
-          label: lang === 'bn' ? 'সক্রিয় / হালনাগাদ' : 'Verified / Current',
+          label: lang === 'bn' ? 'ওয়েবসাইট চালু' : 'Website online',
           className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
           dot: 'bg-emerald-500',
         };
-      case 'periodic':
+      case 'unreachable':
         return {
-          label: lang === 'bn' ? 'পর্যায়ক্রমিক সরকারি রিপোর্ট' : 'Periodic Gazette Report',
-          className: 'bg-blue-50 text-blue-800 border-blue-200',
-          dot: 'bg-blue-500',
-        };
-      case 'delayed':
-        return {
-          label: lang === 'bn' ? 'বিলম্বিত সংযোগ' : 'Delayed Probe',
+          label: lang === 'bn' ? 'ওয়েবসাইটে সংযোগ হয়নি' : 'Website not responding',
           className: 'bg-amber-50 text-amber-800 border-amber-200',
           dot: 'bg-amber-500',
         };
-      case 'stale':
       default:
         return {
-          label: lang === 'bn' ? 'ক্যাশকৃত রেকর্ড' : 'Cached Archive',
+          label: lang === 'bn' ? 'যাচাই হচ্ছে' : 'Not checked yet',
           className: 'bg-gray-100 text-gray-800 border-gray-300',
           dot: 'bg-gray-400',
         };
@@ -97,10 +87,14 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
           </div>
 
           <div className="flex items-center gap-3 text-xs text-[#6B635E] self-start sm:self-auto">
-            <span>
-              {lang === 'bn' ? 'যাচাই সময়: ' : 'Checked: '}
-              <strong>{lastChecked}</strong>
-            </span>
+            {checkedAt && (
+              <span>
+                {lang === 'bn' ? 'ওয়েবসাইট যাচাই: ' : 'Websites checked: '}
+                <strong>
+                  {new Date(checkedAt).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US')}
+                </strong>
+              </span>
+            )}
             <button
               onClick={fetchSourceStatus}
               disabled={loading}
@@ -149,14 +143,31 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
 
                 <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B635E]">
                   <div className="flex items-center gap-3">
-                    <span>
-                      {lang === 'bn' ? 'রিপোর্ট তারিখ: ' : 'Reporting Date: '}
-                      <strong className="text-[#161211] font-mono">{src.reportingDate}</strong>
-                    </span>
-                    <span>·</span>
+                    {src.reportingDate && (
+                      <>
+                        <span>
+                          {lang === 'bn' ? 'রিপোর্ট তারিখ: ' : 'Reporting Date: '}
+                          <strong className="text-[#161211] font-mono">{src.reportingDate}</strong>
+                        </span>
+                        <span>·</span>
+                      </>
+                    )}
                     <span className="italic">{src.updateFrequency}</span>
                   </div>
 
+                  {src.report && (
+                    <a
+                      href={src.report.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#8B1E2D] hover:underline font-bold inline-flex items-center gap-1 ml-auto"
+                    >
+                      <span>
+                        {t.lbl_read_report} ({src.report.publisher})
+                      </span>
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
                   <a
                     href={src.url}
                     target="_blank"
@@ -178,8 +189,8 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
             <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
             <span>
               {lang === 'bn'
-                ? 'আইনি নিশ্চয়তা: এখানে কোনো সংখ্যা কৃত্রিমভাবে বাড়ানো বা কাল্পনিকভাবে পরিবর্তন করা হয় না। প্রতিটি সংখ্যা সরকারি নথির সাথে হুবহু সামঞ্জস্যপূর্ণ।'
-                : 'Data Integrity Commitment: No judicial figures are artificially incremented or fabricated. All displayed numbers reflect verifiable published disclosures.'}
+                ? 'আইনি নিশ্চয়তা: এখানে কোনো সংখ্যা কৃত্রিমভাবে বাড়ানো বা কাল্পনিকভাবে পরিবর্তন করা হয় না। সংখ্যাগুলো সংবাদমাধ্যমে প্রকাশিত সরকারি তথ্য থেকে হাতে লেখা হয়েছে, এগুলো নিজে থেকে হালনাগাদ হয় না।'
+                : 'Data Integrity Commitment: No judicial figures are artificially incremented or fabricated. Figures are entered by hand from official data reported in the press, and do not update automatically.'}
             </span>
           </div>
         </div>

@@ -1,81 +1,50 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { CaseItem, Language, JudicialSummaryStats } from '../types';
-import { I18N, formatNumber } from '../data/i18n';
+import { I18N, formatDate, formatNumber } from '../data/i18n';
 import {
   Scale,
   FileCheck2,
   Gavel,
   CheckCircle2,
   TrendingUp,
-  RefreshCw,
   Building2,
   Layers,
   Calendar,
   ExternalLink,
   ShieldAlert,
 } from 'lucide-react';
-import { OFFICIAL_SUMMARY_STATS } from '../server/judicialStatsService';
+import { OFFICIAL_SUMMARY_STATS, REPORTS } from '../server/judicialStatsService';
 
 interface StatsProps {
   lang: Language;
   cases?: CaseItem[];
-  onToast?: (msg: string) => void;
 }
 
 type ViewMode = 'sc_drive' | 'national_backlog' | 'tracked_records';
 
-export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
+export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
   const t = I18N[lang];
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const [statsData, setStatsData] = useState<JudicialSummaryStats>(OFFICIAL_SUMMARY_STATS);
   const [viewMode, setViewMode] = useState<ViewMode>('sc_drive');
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [lastRefreshedAt, setLastRefreshedAt] = useState<string>(
-    new Date().toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US')
-  );
 
-  // Fetch official verified judicial statistics from server
-  const fetchStats = async (isManual = false) => {
-    if (isManual) setIsRefreshing(true);
-    try {
-      const res = await fetch('/api/judicial-stats');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.summary) {
-          setStatsData(json.summary);
-          setLastRefreshedAt(new Date().toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US'));
-          if (isManual && onToast) {
-            onToast(
-              lang === 'bn'
-                ? 'বিচারিক তথ্য সফলভাবে হালনাগাদ করা হয়েছে।'
-                : 'Judicial statistics refreshed successfully.'
-            );
-          }
-        }
-      }
-    } catch (err) {
-      console.warn('Could not reach judicial stats API, using verified cache:', err);
-      if (isManual && onToast) {
-        onToast(
-          lang === 'bn'
-            ? 'সার্ভার সংযোগ বিচ্ছিন্ন; ক্যাশকৃত তথ্য প্রদর্শিত হচ্ছে।'
-            : 'Could not contact server; showing cached verified data.'
-        );
-      }
-    } finally {
-      if (isManual) setIsRefreshing(false);
-    }
-  };
-
+  // The figures only change when the server is updated, so loading them once is enough
   useEffect(() => {
-    fetchStats();
-    // Periodic refresh every 10 minutes
-    const interval = setInterval(() => {
-      fetchStats();
-    }, 10 * 60 * 1000);
-    return () => clearInterval(interval);
+    fetch('/api/judicial-stats')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.success && json.summary) setStatsData(json.summary);
+      })
+      .catch((err) => console.warn('Could not reach judicial stats API, using built-in figures:', err));
   }, []);
+
+  const report =
+    viewMode === 'sc_drive'
+      ? { ...REPORTS.drive2026, date: statsData.reportingDate }
+      : viewMode === 'national_backlog'
+        ? { ...REPORTS.parliament2026, date: '2026-03-31' }
+        : null;
 
   // Compute stats cards based on selected perspective
   const activeMetrics = useMemo(() => {
@@ -107,10 +76,10 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
           label: lang === 'bn' ? 'মামলা নিষ্পত্তি হার' : 'Case Clearance Rate',
           value: drive.clearanceRate,
           isPercentage: true,
-          unit: '%',
+          unit: lang === 'bn' ? 'নিষ্পত্তি ÷ নতুন মামলা' : 'disposals ÷ filings',
           icon: TrendingUp,
           color: 'text-[#8B1E2D] bg-[#8B1E2D]/10 border-[#8B1E2D]/20',
-          badge: lang === 'bn' ? '১০০% এর বেশি = জট হ্রাস' : '>100% Reducts Backlog',
+          badge: lang === 'bn' ? '১০০% এর বেশি = জট হ্রাস' : '>100% = backlog falls',
           period: drive.period,
         },
         {
@@ -156,7 +125,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
           icon: Scale,
           color: 'text-indigo-700 bg-indigo-500/10 border-indigo-500/20',
           badge: lang === 'bn' ? 'দেওয়ানি ও ফৌজদারি' : 'Civil & Criminal',
-          period: 'Official SC Report',
+          period: 'As of March 31, 2026',
         },
         {
           id: 'nat-app',
@@ -166,7 +135,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
           icon: Gavel,
           color: 'text-emerald-700 bg-emerald-500/10 border-emerald-500/20',
           badge: lang === 'bn' ? 'শীর্ষ আদালত' : 'Apex Court',
-          period: 'Official SC Report',
+          period: 'As of March 31, 2026',
         },
       ];
     }
@@ -264,9 +233,6 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
                 <Scale size={13} />
                 <span>{t.judicial_stats_badge}</span>
               </span>
-              <span className="text-xs text-[#6B635E] font-medium hidden sm:inline">
-                · {statsData.asOfDate}
-              </span>
             </div>
             <h2 id="statsT" className="font-serif font-bold text-2xl sm:text-3xl text-[#161211] tracking-tight">
               {t.judicial_stats_title}
@@ -314,29 +280,18 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
               </button>
             </div>
 
-            {/* Manual Refresh Button */}
-            <button
-              type="button"
-              onClick={() => fetchStats(true)}
-              disabled={isRefreshing}
-              className="p-2 rounded-xl bg-white border border-[#E4DED7] hover:border-[#8B1E2D]/40 text-[#6B635E] hover:text-[#8B1E2D] transition-colors shadow-2xs"
-              title={lang === 'bn' ? 'তথ্য পুনরায় যাচাই করুন' : 'Check for updates'}
-              aria-label="Refresh data"
-            >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin text-[#8B1E2D]' : ''} />
-            </button>
           </div>
         </div>
 
         {/* 4 Statistical Metric Cards */}
-        <div id="stats" className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div id="stats" className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {activeMetrics.map((stat, idx) => {
             const Icon = stat.icon;
             const displayedVal = animatedValues[idx] ?? stat.value;
             return (
               <div
                 key={stat.id}
-                className="group relative bg-gradient-to-b from-[#FAF8F5] via-white to-[#FAF8F5] p-5 sm:p-6 rounded-xl border border-[#E4DED7] shadow-xs hover:shadow-md hover:border-[#8B1E2D]/40 transition-all duration-200 flex flex-col justify-between"
+                className="group relative bg-gradient-to-b from-[#FAF8F5] via-white to-[#FAF8F5] p-3.5 sm:p-6 rounded-xl border border-[#E4DED7] shadow-xs hover:shadow-md hover:border-[#8B1E2D]/40 transition-all duration-200 flex flex-col justify-between min-w-0"
               >
                 {/* Metric Card Top */}
                 <div className="flex items-start justify-between gap-2">
@@ -351,9 +306,9 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
                 {/* Metric Number */}
                 <div className="mt-4">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-serif font-bold text-3xl sm:text-4xl text-[#161211] tabular-nums tracking-tight">
+                    <span className="font-serif font-bold text-2xl sm:text-4xl text-[#161211] tabular-nums tracking-tight">
                       {stat.isPercentage
-                        ? (displayedVal).toFixed(1)
+                        ? formatNumber(displayedVal.toFixed(1), lang)
                         : formatNumber(displayedVal, lang)}
                     </span>
                     {stat.isPercentage && <span className="font-serif font-bold text-2xl text-[#8B1E2D]">%</span>}
@@ -364,7 +319,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
                 </div>
 
                 {/* Bottom Meta & Attribution */}
-                <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex items-center justify-between text-[11px] text-[#6B635E]">
+                <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#6B635E]">
                   <span className="font-medium inline-flex items-center gap-1 text-[10px] bg-white px-2 py-0.5 rounded border border-[#E4DED7] text-[#26211F]">
                     {stat.badge}
                   </span>
@@ -378,29 +333,35 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases, onToast }) => {
         </div>
 
         {/* Footer Attribution & Transparent Formula Details */}
-        <div className="mt-6 pt-4 border-t border-[#E4DED7]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#6B635E]">
+        {report && <div className="mt-6 pt-4 border-t border-[#E4DED7]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#6B635E]">
           <p className="leading-relaxed">
-            <strong className="text-[#161211]">
-              {lang === 'bn' ? 'তথ্যসূত্র: ' : 'Attribution: '}
-            </strong>
-            {statsData.sourceAttribution} · {t.lbl_reporting_date}: {statsData.reportingDate}
+            <strong className="text-[#161211]">{lang === 'bn' ? 'তথ্যসূত্র: ' : 'Source: '}</strong>
+            {viewMode === 'sc_drive'
+              ? lang === 'bn'
+                ? 'বাংলাদেশ সুপ্রীম কোর্টের প্রকাশিত তথ্য'
+                : 'Figures released by the Supreme Court of Bangladesh'
+              : lang === 'bn'
+                ? 'সংসদে আইনমন্ত্রীর উত্তর'
+                : "The Law Minister's answer in parliament"}
+            {lang === 'bn' ? `, ${report.publisher} প্রকাশিত` : `, as reported by ${report.publisher}`} ·{' '}
+            {t.lbl_reporting_date}: {formatDate(report.date, lang, '')}
           </p>
 
           <div className="flex items-center gap-3 shrink-0">
             <span className="text-[11px] text-[#6B635E]">
-              {t.lbl_last_synced}: {lastRefreshedAt}
+              {t.lbl_last_synced}: {formatDate(statsData.asOfDate, lang, '')}
             </span>
             <a
-              href={statsData.sourceUrl}
+              href={report.url}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#8B1E2D] hover:underline font-semibold inline-flex items-center gap-1 text-[11px]"
             >
-              <span>{t.lbl_view_source}</span>
+              <span>{t.lbl_read_report}</span>
               <ExternalLink size={12} />
             </a>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

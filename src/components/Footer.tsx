@@ -8,6 +8,7 @@ interface FooterProps {
   onSetLang: (lang: Language) => void;
   onOpenPrivacy: () => void;
   onOpenDisclaimer: () => void;
+  onOpenAdmin: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -15,6 +16,7 @@ export const Footer: React.FC<FooterProps> = ({
   onSetLang,
   onOpenPrivacy,
   onOpenDisclaimer,
+  onOpenAdmin,
 }) => {
   const t = I18N[lang];
 
@@ -41,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Quick Links Column */}
         <div className="md:col-span-4 flex flex-col gap-2.5 text-xs font-semibold text-[#161211]">
           <span className="text-[10px] uppercase tracking-wider text-[#6B635E] font-bold mb-1">
-            Navigation
+            {lang === 'bn' ? 'নেভিগেশন' : 'Navigation'}
           </span>
           <a href="#home" className="hover:text-[#8B1E2D] transition-colors w-fit">
             {t.nav_home}
@@ -63,6 +65,12 @@ export const Footer: React.FC<FooterProps> = ({
             className="text-left text-[#6B635E] hover:text-[#8B1E2D] cursor-pointer w-fit transition-colors"
           >
             {t.disclaimer}
+          </button>
+          <button
+            onClick={onOpenAdmin}
+            className="text-left text-[#6B635E] hover:text-[#8B1E2D] cursor-pointer w-fit transition-colors"
+          >
+            {lang === 'bn' ? 'অ্যাডমিন' : 'Admin'}
           </button>
         </div>
 

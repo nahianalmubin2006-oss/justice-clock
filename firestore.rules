@@ -9,6 +9,7 @@ service cloud.firestore {
 
     function isMasterAdmin() {
       return isSignedIn() &&
+        request.auth.token.email_verified == true &&
         request.auth.token.email == 'nahianalmubin2006@gmail.com';
     }
 
@@ -42,6 +43,13 @@ service cloud.firestore {
       allow list: if resource.data.publicationStatus == 'published' || isMasterAdmin();
 
       // Only admins can create, update, delete
+      allow create, update, delete: if isAdmin() && isValidId(caseId);
+    }
+
+    // Private notes about a case, kept apart because published cases are public
+    match /caseNotes/{caseId} {
+      allow get: if isAdmin();
+      allow list: if isMasterAdmin();
       allow create, update, delete: if isAdmin() && isValidId(caseId);
     }
 

@@ -25,7 +25,8 @@ export const Featured: React.FC<FeaturedProps> = ({
   if (featuredCases.length === 0) return null;
 
   return (
-    <section className="max-w-6xl mx-auto px-4 py-16 md:py-20" aria-labelledby="featT">
+    // Hidden on phones, where the tracker right below shows the same cards
+    <section className="hidden md:block max-w-6xl mx-auto px-4 py-16 md:py-20" aria-labelledby="featT">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E4DED7]">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B1E2D] mb-1">

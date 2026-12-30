@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import {
   CourtWiseCaseload,
-  DivisionWiseCaseload,
   YearlyTrend,
   Language,
-  District,
 } from '../types';
-import { I18N, formatNumber } from '../data/i18n';
+import { I18N, formatDate, formatNumber } from '../data/i18n';
 import {
   OFFICIAL_COURT_CASELOADS,
-  OFFICIAL_DIVISION_CASELOADS,
   OFFICIAL_YEARLY_TRENDS,
+  REPORTS,
 } from '../server/judicialStatsService';
 import {
   BarChart3,
@@ -30,13 +28,7 @@ interface JudicialVisualizationsProps {
 
 export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ lang }) => {
   const t = I18N[lang];
-  const [activeTab, setActiveTab] = useState<'courts' | 'divisions' | 'trends'>('courts');
-  const [selectedDivision, setSelectedDivision] = useState<District>('dhaka');
-
-  const selectedDivData =
-    OFFICIAL_DIVISION_CASELOADS.find((d) => d.division === selectedDivision) ||
-    OFFICIAL_DIVISION_CASELOADS[0];
-
+  const [activeTab, setActiveTab] = useState<'courts' | 'trends'>('courts');
   return (
     <section className="bg-[#FAF8F5] border-b border-[#E4DED7] py-14 sm:py-18 relative">
       <div className="max-w-6xl mx-auto px-4">
@@ -49,13 +41,13 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
             </div>
             <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#161211]">
               {lang === 'bn'
-                ? 'আদালত ও বিভাগ ভিত্তিক মামলার চিত্র'
-                : 'Court-Wise & Regional Judicial Analytics'}
+                ? 'আদালত ভিত্তিক মামলার চিত্র'
+                : 'Case Numbers by Court'}
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-[#6B635E]">
               {lang === 'bn'
-                ? 'সুপ্রীম কোর্ট ও অধস্তন আদালতের তুলনামূলক পরিসংখ্যান এবং আঞ্চলিক জটের বিভাজন।'
-                : 'Verifiable breakdown across judicial tiers, regional divisions, and historical clearance rates.'}
+                ? 'সুপ্রীম কোর্ট ও অধস্তন আদালতের পরিসংখ্যান এবং বার্ষিক প্রবণতা।'
+                : 'Reported figures for the Supreme Court and lower courts, with yearly trends.'}
             </p>
           </div>
 
@@ -71,17 +63,6 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
               }`}
             >
               {lang === 'bn' ? 'আদালত কাঠামো' : 'Court Hierarchy'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('divisions')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === 'divisions'
-                  ? 'bg-[#8B1E2D] text-white shadow-xs font-bold'
-                  : 'text-[#6B635E] hover:text-[#161211]'
-              }`}
-            >
-              {lang === 'bn' ? '৮ প্রশাসনিক বিভাগ' : '8 Divisions'}
             </button>
             <button
               type="button"
@@ -101,7 +82,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
         {activeTab === 'courts' && (
           <div className="mt-8 space-y-6">
             <div className="grid md:grid-cols-3 gap-5">
-              {OFFICIAL_COURT_CASELOADS.filter((c) => c.courtId !== 'supreme_court_all').map((court) => {
+              {OFFICIAL_COURT_CASELOADS.map((court) => {
                 const hasClearance = court.clearanceRate !== null;
                 return (
                   <div
@@ -150,26 +131,49 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                       </div>
 
                       {/* Civil vs Criminal Breakdown */}
-                      {(court.civilPending || court.criminalPending) && (
-                        <div className="mt-3 pt-3 border-t border-[#E4DED7] text-[11px] text-[#6B635E] flex justify-between">
+                      <div className="mt-3 pt-3 border-t border-[#E4DED7] text-[11px] text-[#6B635E]">
+                        {court.split.asOf !== court.reportingDate && (
+                          <p className="mb-1">
+                            {lang === 'bn'
+                              ? `${formatDate(court.split.asOf, lang, '')} তারিখে (মোট ${formatNumber(court.split.total, lang)}):`
+                              : `On ${formatDate(court.split.asOf, lang, '')} (total ${formatNumber(court.split.total, lang)}):`}{' '}
+                            <a
+                              href={REPORTS.parliament2026.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#8B1E2D] hover:underline"
+                            >
+                              {REPORTS.parliament2026.publisher}
+                            </a>
+                          </p>
+                        )}
+                        <div className="flex justify-between">
                           <span>
                             {lang === 'bn' ? 'দেওয়ানি: ' : 'Civil: '}
                             <strong className="text-[#161211]">
-                              {formatNumber(court.civilPending || 0, lang)}
+                              {formatNumber(court.split.civil, lang)}
                             </strong>
                           </span>
                           <span>
                             {lang === 'bn' ? 'ফৌজদারি: ' : 'Criminal: '}
                             <strong className="text-[#161211]">
-                              {formatNumber(court.criminalPending || 0, lang)}
+                              {formatNumber(court.split.criminal, lang)}
                             </strong>
                           </span>
                         </div>
-                      )}
+                      </div>
                     </div>
 
                     <p className="mt-4 text-[11px] text-[#6B635E] leading-relaxed pt-3 border-t border-[#E4DED7]/70">
-                      {lang === 'bn' ? court.notesBn : court.notesEn}
+                      {lang === 'bn' ? court.notesBn : court.notesEn}{' '}
+                      <a
+                        href={court.report.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#8B1E2D] font-semibold hover:underline"
+                      >
+                        {lang === 'bn' ? 'সূত্র' : 'Source'}: {court.report.publisher}
+                      </a>
                     </p>
                   </div>
                 );
@@ -196,87 +200,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
           </div>
         )}
 
-        {/* TAB 2: 8 ADMINISTRATIVE DIVISIONS */}
-        {activeTab === 'divisions' && (
-          <div className="mt-8 space-y-6">
-            {/* Division Selector Buttons */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-              {OFFICIAL_DIVISION_CASELOADS.map((div) => {
-                const isSelected = div.division === selectedDivision;
-                return (
-                  <button
-                    key={div.division}
-                    type="button"
-                    onClick={() => setSelectedDivision(div.division)}
-                    className={`p-2.5 rounded-xl border text-center transition-all ${
-                      isSelected
-                        ? 'bg-white border-[#8B1E2D] shadow-sm ring-1 ring-[#8B1E2D]'
-                        : 'bg-white/70 border-[#E4DED7] hover:bg-white text-[#6B635E]'
-                    }`}
-                  >
-                    <span className="block font-bold text-xs text-[#161211]">
-                      {lang === 'bn' ? div.divisionNameBn : div.divisionNameEn.replace(' Division', '')}
-                    </span>
-                    <span className="block text-[10px] font-mono text-[#8B1E2D] mt-0.5">
-                      {div.percentageOfNational}%
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Selected Division Detailed Card */}
-            <div className="bg-white p-6 rounded-xl border border-[#E4DED7] shadow-xs grid md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-5 space-y-3">
-                <div className="flex items-center gap-2">
-                  <MapPin size={16} className="text-[#8B1E2D]" />
-                  <h3 className="font-serif font-bold text-2xl text-[#161211]">
-                    {lang === 'bn' ? selectedDivData.divisionNameBn : selectedDivData.divisionNameEn}
-                  </h3>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-xs text-[#6B635E]">{lang === 'bn' ? 'আনুমানিক আঞ্চলিক মামলা জট:' : 'Estimated Subordinate Caseload:'}</span>
-                  <div className="text-3xl font-serif font-bold text-[#8B1E2D]">
-                    {formatNumber(selectedDivData.estimatedPending, lang)}{' '}
-                    <span className="text-xs font-sans font-normal text-[#6B635E]">
-                      ({selectedDivData.percentageOfNational}% {lang === 'bn' ? 'জাতীয় মোট' : 'of National'})
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-[#6B635E] leading-relaxed pt-2 border-t border-[#E4DED7]">
-                  {lang === 'bn' ? selectedDivData.notesBn : selectedDivData.notesEn}
-                </p>
-              </div>
-
-              <div className="md:col-span-7 bg-[#FAF8F5] p-5 rounded-xl border border-[#E4DED7] space-y-3">
-                <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E4DED7]">
-                  <span className="font-bold text-[#161211] uppercase tracking-wider text-[11px]">
-                    {lang === 'bn' ? 'বিচারিক ট্রাইব্যুনাল ও প্রধান আদালতসমূহ' : 'Specialized Tribunals & Primary Courts'}
-                  </span>
-                  <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-[#E4DED7] font-semibold text-[#8B1E2D]">
-                    {selectedDivData.activeTribunalsCount} {lang === 'bn' ? 'টি বিশেষ ট্রাইব্যুনাল' : 'Tribunals'}
-                  </span>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                  {selectedDivData.primaryCourts.map((courtName, idx) => (
-                    <div
-                      key={idx}
-                      className="p-2 bg-white rounded border border-[#E4DED7] text-[#26211F] text-[11px] flex items-center gap-2"
-                    >
-                      <Building size={13} className="text-[#8B1E2D] shrink-0" />
-                      <span>{courtName}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: HISTORICAL TRENDS (2023 - 2026) */}
+        {/* TAB 2: HISTORICAL TRENDS (2023 - 2026) */}
         {activeTab === 'trends' && (
           <div className="mt-8 space-y-6">
             <div className="bg-white p-6 rounded-xl border border-[#E4DED7] shadow-xs">
@@ -287,8 +211,8 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
               </h3>
               <p className="text-xs text-[#6B635E] mb-6">
                 {lang === 'bn'
-                  ? 'বার্ষিক প্রতিবেদন অনুসারে ফাইলিং ও নিষ্পত্তির তুলনামূলক চিত্র। ২০২৬ সালের বিশেষ পদক্ষেপে দীর্ঘদিনের মধ্যে প্রথমবারের মতো নিষ্পত্তির সংখ্যা ফাইলিংকে ছাড়িয়েছে।'
-                  : 'Year-on-year trajectory based on Supreme Court annual reports. The 2026 drive achieved a positive net disposal rate for the first time in recent cycles.'}
+                  ? 'সুপ্রীম কোর্টের প্রকাশিত তথ্য থেকে। অনিষ্পন্ন সংখ্যা বছরের শেষ দিনের; ২০২৬ সালের তথ্য ১ জানুয়ারি থেকে ৩১ আগস্ট পর্যন্ত। যে সংখ্যা পাওয়া যায়নি সেখানে ড্যাশ দেওয়া হয়েছে।'
+                  : 'From published Supreme Court figures. Pending is the count at the end of each year; 2026 covers January 1 to August 31. A dash means we have not found a published figure.'}
               </p>
 
               <div className="overflow-x-auto">
@@ -301,7 +225,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                       <th className="p-3 font-bold">{lang === 'bn' ? 'নিষ্পত্তি' : 'Disposals'}</th>
                       <th className="p-3 font-bold">{lang === 'bn' ? 'ক্লিয়ারেন্স রেট' : 'Clearance Rate'}</th>
                       <th className="p-3 font-bold">{lang === 'bn' ? 'অনিষ্পন্ন জট' : 'Pending'}</th>
-                      <th className="p-3 font-bold">{lang === 'bn' ? 'উৎস ও তথ্য' : 'Official Citation'}</th>
+                      <th className="p-3 font-bold">{lang === 'bn' ? 'সূত্র' : 'Sources'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E4DED7]">
@@ -327,13 +251,28 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                               {trend.clearanceRate}%
                             </span>
                           ) : (
-                            <span className="text-[#6B635E] italic">Published annually</span>
+                            '—'
                           )}
                         </td>
                         <td className="p-3 font-mono font-medium text-[#161211]">
-                          {formatNumber(trend.pending, lang)}
+                          {trend.pending !== null ? formatNumber(trend.pending, lang) : '—'}
                         </td>
-                        <td className="p-3 text-[11px] text-[#6B635E] max-w-xs">{trend.notes}</td>
+                        <td className="p-3 text-[11px]">
+                          {[trend.report, trend.pendingReport]
+                            .filter((r) => r !== null)
+                            .filter((r, i, all) => all.findIndex((x) => x.url === r.url) === i)
+                            .map((r) => (
+                              <a
+                                key={r.url}
+                                href={r.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block text-[#8B1E2D] hover:underline"
+                              >
+                                {r.publisher}
+                              </a>
+                            ))}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

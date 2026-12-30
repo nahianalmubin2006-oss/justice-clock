@@ -17,6 +17,11 @@ import {
   saveCase,
   deleteCaseRecord,
   seedInitialDatabase,
+  subscribeToCorrections,
+  subscribeToAuditLog,
+  getCaseNotes,
+  moveNotesToPrivate,
+  updateCorrectionStatus,
 } from '../../lib/casesService';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { CaseEditorModal } from './CaseEditorModal';
@@ -71,9 +76,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Corrections
   const [corrections, setCorrections] = useState<CorrectionItem[]>([]);
+  const [correctionsError, setCorrectionsError] = useState(false);
 
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AdminActivityItem[]>([]);
+  const [auditError, setAuditError] = useState(false);
 
   // Filters for cases
   const [searchQuery, setSearchQuery] = useState('');
@@ -136,6 +143,81 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return () => unsub();
   }, [currentUser]);
 
+  // Subscribe to public correction requests when signed in
+  useEffect(() => {
+    setCorrections([]);
+    setCorrectionsError(false);
+    if (!currentUser) return;
+    return subscribeToCorrections(setCorrections, () => setCorrectionsError(true));
+  }, [currentUser]);
+
+  // Subscribe to the audit log when signed in
+  useEffect(() => {
+    setAuditLogs([]);
+    setAuditError(false);
+    if (!currentUser) return;
+    return subscribeToAuditLog(setAuditLogs, () => setAuditError(true));
+  }, [currentUser]);
+
+  const RULES_HINT = 'Check that the latest firestore.rules are published.';
+
+  const handleEditCase = async (c: DatabaseCase) => {
+    try {
+      const internalNotes = await getCaseNotes(c);
+      setEditingCase({ ...c, internalNotes });
+      setEditorOpen(true);
+    } catch {
+      onToast(`Could not load the private notes for ${c.id}. ${RULES_HINT}`);
+    }
+  };
+
+  const handleTogglePublish = async (c: DatabaseCase) => {
+    const newStatus = c.publicationStatus === 'published' ? 'draft' : 'published';
+    try {
+      await saveCase({
+        ...c,
+        internalNotes: c.internalNotes || undefined,
+        publicationStatus: newStatus,
+      });
+      onToast(`Case ${c.id} is now ${newStatus}.`);
+    } catch {
+      onToast(`Could not update ${c.id}. ${RULES_HINT}`);
+    }
+  };
+
+  const handleDeleteCase = async (c: DatabaseCase) => {
+    if (!window.confirm(`Are you sure you want to delete case ${c.id}?`)) return;
+    try {
+      await deleteCaseRecord(c.id);
+      onToast(`Case ${c.id} deleted.`);
+    } catch {
+      onToast(`Could not delete ${c.id}. ${RULES_HINT}`);
+    }
+  };
+
+  const casesWithPublicNotes = allCases.filter((c) => c.internalNotes !== undefined);
+
+  const handleMoveNotes = async () => {
+    try {
+      const count = await moveNotesToPrivate(allCases);
+      onToast(`Moved private notes out of ${count} case records.`);
+    } catch {
+      onToast(`Could not move the notes. ${RULES_HINT}`);
+    }
+  };
+
+  const handleCorrectionStatus = async (
+    id: string,
+    status: CorrectionItem['status']
+  ) => {
+    try {
+      await updateCorrectionStatus(id, status);
+      onToast(`Correction ${id} marked ${status}.`);
+    } catch {
+      onToast('Could not update the correction request.');
+    }
+  };
+
   // Fetch sources registry
   const fetchSources = async () => {
     try {
@@ -157,7 +239,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const runNewsDiscovery = async () => {
     setNewsLoading(true);
     try {
-      const res = await fetch('/api/news/discover', { method: 'POST' });
+      const res = await fetch('/api/news/discover', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${await currentUser?.getIdToken()}` },
+      });
       const data = await res.json();
       if (data.success && Array.isArray(data.leads)) {
         setNewsLeads(data.leads);
@@ -176,7 +261,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleSeedDatabase = async () => {
     try {
       const count = await seedInitialDatabase();
-      onToast(`Successfully initialized database with ${count} verified template cases.`);
+      onToast(`Added ${count} fictional demo cases as drafts.`);
     } catch (err: any) {
       onToast('Seeding failed: ' + err.message);
     }
@@ -377,6 +462,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             <FileCheck2 size={17} /> Public Corrections
           </button>
+          <button
+            onClick={() => setActiveTab('audit')}
+            className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center gap-2.5 transition-colors ${
+              activeTab === 'audit'
+                ? 'bg-[#8B1E2D] text-white shadow-xs'
+                : 'text-[#26211F] hover:bg-white'
+            }`}
+          >
+            <History size={17} /> Audit Log
+          </button>
 
           {/* Quick Database Seeder */}
           <div className="pt-6 border-t border-[#E4DED7] mt-6">
@@ -384,10 +479,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onClick={handleSeedDatabase}
               className="w-full text-left px-3 py-2 text-xs bg-white border border-[#E4DED7] hover:border-[#8B1E2D] rounded flex items-center gap-2 text-[#6B635E] hover:text-[#8B1E2D] transition-colors"
             >
-              <Database size={14} /> Seed / Reset Initial Cases
+              <Database size={14} /> Add Demo Cases (drafts)
             </button>
             <p className="text-[11px] text-[#6B635E] mt-1.5 px-1 leading-relaxed">
-              Populates Firestore with initial verified cases if database is empty.
+              Adds fictional sample cases as unpublished drafts.
             </p>
           </div>
         </aside>
@@ -508,6 +603,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
 
+              {casesWithPublicNotes.length > 0 && (
+                <div className="p-4 rounded-lg border border-amber-300 bg-amber-50 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3">
+                  <span>
+                    {casesWithPublicNotes.length} case records still store internal notes where the
+                    public can read them.
+                  </span>
+                  <button onClick={handleMoveNotes} className="btn-primary !py-1.5 !px-3 text-xs">
+                    Make notes private
+                  </button>
+                </div>
+              )}
+
               {/* Filters */}
               <div className="grid sm:grid-cols-3 gap-3">
                 <div className="relative sm:col-span-2">
@@ -545,7 +652,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     No cases match the filter.
                   </p>
                   <p className="text-xs text-[#6B635E] mt-1">
-                    Click "Create New Case" or "Seed Initial Verified Cases" to add records.
+                    Click "Create New Case" or "Add Demo Cases" to add records.
                   </p>
                 </div>
               ) : (
@@ -582,7 +689,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </span>
                         </h4>
                         <p className="text-xs text-[#6B635E]">
-                          <span>District: <strong className="capitalize text-[#26211F]">{c.district}</strong></span>
+                          <span>Division: <strong className="capitalize text-[#26211F]">{c.district}</strong></span>
                           <span className="mx-2">·</span>
                           <span>Incident: <strong className="text-[#26211F]">{c.incidentDate || 'Unknown'}</strong> ({c.datePrecision})</span>
                           <span className="mx-2">·</span>
@@ -592,21 +699,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                       <div className="flex items-center gap-2 self-end sm:self-center">
                         <button
-                          onClick={() => {
-                            setEditingCase(c);
-                            setEditorOpen(true);
-                          }}
+                          onClick={() => handleEditCase(c)}
                           className="btn-ghost !py-1.5 !px-3 text-xs flex items-center gap-1"
                         >
                           <Edit size={13} /> Edit
                         </button>
                         <button
-                          onClick={async () => {
-                            const newStatus =
-                              c.publicationStatus === 'published' ? 'draft' : 'published';
-                            await saveCase({ ...c, publicationStatus: newStatus });
-                            onToast(`Case ${c.id} is now ${newStatus}.`);
-                          }}
+                          onClick={() => handleTogglePublish(c)}
                           className={`btn-ghost !py-1.5 !px-2.5 text-xs ${
                             c.publicationStatus === 'published'
                               ? 'text-amber-800 hover:bg-amber-50'
@@ -616,12 +715,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           {c.publicationStatus === 'published' ? 'Unpublish' : 'Publish'}
                         </button>
                         <button
-                          onClick={async () => {
-                            if (window.confirm(`Are you sure you want to delete case ${c.id}?`)) {
-                              await deleteCaseRecord(c.id);
-                              onToast(`Case ${c.id} deleted.`);
-                            }
-                          }}
+                          onClick={() => handleDeleteCase(c)}
                           className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"
                           title="Delete case"
                         >
@@ -715,7 +809,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </strong>
                           </span>
                           <span>
-                            Suggested District:{' '}
+                            Suggested Division:{' '}
                             <strong className="text-[#26211F] capitalize">
                               {lead.suggestedDistrict || 'Unspecified'}
                             </strong>
@@ -818,15 +912,93 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="py-8 text-center border border-dashed border-[#E4DED7] rounded-lg p-6 bg-[#FAF8F5]">
-                <FileCheck2 size={32} className="mx-auto text-[#6B635E] opacity-60 mb-2" />
-                <p className="font-serif font-bold text-base text-[#26211F]">
-                  Review Queue Active
-                </p>
-                <p className="text-xs text-[#6B635E] mt-1 max-w-md mx-auto">
-                  When a visitor submits a correction from the public website, it arrives safely here without directly modifying public records.
+              {corrections.length === 0 ? (
+                <div className="py-8 text-center border border-dashed border-[#E4DED7] rounded-lg p-6 bg-[#FAF8F5]">
+                  <FileCheck2 size={32} className="mx-auto text-[#6B635E] opacity-60 mb-2" />
+                  <p className="font-serif font-bold text-base text-[#26211F]">
+                    {correctionsError
+                      ? 'Could not load correction requests'
+                      : 'No correction requests yet'}
+                  </p>
+                  {correctionsError && (
+                    <p className="text-xs text-[#6B635E] mt-1">
+                      Only the superadmin account can view this queue.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <ul className="space-y-3">
+                  {corrections.map((item) => (
+                    <li
+                      key={item.id}
+                      className="p-4 bg-white border border-[#E4DED7] rounded-lg space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B635E]">
+                        <span>
+                          <strong className="text-[#26211F]">{item.caseId || 'No case ID'}</strong>
+                          {' · '}
+                          {new Date(item.createdAt).toLocaleString()}
+                        </span>
+                        <select
+                          aria-label={`Status of ${item.id}`}
+                          value={item.status}
+                          onChange={(e) =>
+                            handleCorrectionStatus(
+                              item.id!,
+                              e.target.value as CorrectionItem['status']
+                            )
+                          }
+                          className="border border-[#CDC4B8] rounded px-2 py-1 bg-white"
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="reviewed">Reviewed</option>
+                          <option value="resolved">Resolved</option>
+                        </select>
+                      </div>
+                      <p className="text-sm text-[#26211F] whitespace-pre-wrap break-words">
+                        {item.message}
+                      </p>
+                      {item.contactEmail && (
+                        <p className="text-xs text-[#6B635E] break-all">
+                          Contact: {item.contactEmail}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {/* TAB 6: AUDIT LOG */}
+          {activeTab === 'audit' && (
+            <div className="space-y-5">
+              <div>
+                <h2 className="font-serif font-bold text-2xl text-[#26211F]">Audit Log</h2>
+                <p className="text-xs text-[#6B635E] mt-1">
+                  The latest 100 admin actions. Entries cannot be edited or deleted.
                 </p>
               </div>
+              {auditLogs.length === 0 ? (
+                <p className="py-8 text-center text-sm text-[#6B635E] border border-dashed border-[#E4DED7] rounded-lg">
+                  {auditError
+                    ? 'Could not load the audit log. Only the superadmin account can view it.'
+                    : 'No admin actions recorded yet.'}
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#E4DED7] border border-[#E4DED7] rounded-lg text-xs">
+                  {auditLogs.map((log) => (
+                    <li key={log.id} className="p-3 flex flex-wrap justify-between gap-x-4 gap-y-1">
+                      <span className="text-[#26211F]">
+                        <strong>{log.action}</strong> · {log.details || log.targetId}
+                      </span>
+                      <span className="text-[#6B635E]">
+                        {log.userEmail} · {new Date(log.timestamp).toLocaleString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </main>

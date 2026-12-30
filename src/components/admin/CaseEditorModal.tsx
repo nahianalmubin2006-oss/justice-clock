@@ -195,7 +195,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
         internalNotes: internalNotes.trim(),
         createdAt: initialCase?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        updatedBy: 'authorized-admin',
+        updatedBy: 'admin',
         events,
         sources,
       };
@@ -268,7 +268,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
               </h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="text-xs text-[#6B635E]">District:</span>{' '}
+                  <span className="text-xs text-[#6B635E]">Division:</span>{' '}
                   <strong className="capitalize">{district}</strong>
                 </div>
                 <div>
@@ -394,7 +394,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
 
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="lbl">District / Division</label>
+                    <label className="lbl">Division</label>
                     <select
                       className="field capitalize"
                       value={district}

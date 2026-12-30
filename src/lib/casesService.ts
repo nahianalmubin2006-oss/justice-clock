@@ -3,8 +3,11 @@ import {
   doc,
   getDocs,
   setDoc,
+  getDoc,
+  writeBatch,
+  deleteField,
+  limit,
   updateDoc,
-  deleteDoc,
   query,
   where,
   onSnapshot,
@@ -21,6 +24,7 @@ import {
   CorrectionItem,
 } from '../types';
 import { CASES } from '../data/cases';
+import { DEMO_PUBLISHER } from '../utils/caseLabels';
 
 // Transform Firestore DatabaseCase into the frontend CaseItem format
 export function toCaseItem(dbCase: DatabaseCase, index: number): CaseItem {
@@ -156,10 +160,9 @@ export async function saveCase(
   caseData: Partial<DatabaseCase> & { id: string }
 ): Promise<void> {
   const docRef = doc(db, 'cases', caseData.id);
-  const userEmail = auth.currentUser?.email || 'authorized-admin';
   const now = new Date().toISOString();
 
-  const payload: DatabaseCase = {
+  const payload: Omit<DatabaseCase, 'internalNotes'> = {
     id: caseData.id,
     titleBn: caseData.titleBn || 'শিরোনামহীন মামলা',
     titleEn: caseData.titleEn || 'Untitled Case',
@@ -174,17 +177,22 @@ export async function saveCase(
     verificationStatus: caseData.verificationStatus || 'partial',
     lastVerifiedAt: caseData.lastVerifiedAt || now.split('T')[0],
     publicationStatus: caseData.publicationStatus || 'draft',
-    internalNotes: caseData.internalNotes || '',
     sourceUrls: caseData.sourceUrls || [],
     createdAt: caseData.createdAt || now,
     updatedAt: now,
-    updatedBy: userEmail,
+    updatedBy: 'admin', // public field: the audit log records who made the change
     events: caseData.events || [],
     sources: caseData.sources || [],
   };
 
   try {
-    await setDoc(docRef, payload, { merge: true });
+    const batch = writeBatch(db);
+    // Published case documents are public, so notes live in their own admin-only collection
+    batch.set(docRef, { ...payload, internalNotes: deleteField() }, { merge: true });
+    if (caseData.internalNotes !== undefined) {
+      batch.set(doc(db, 'caseNotes', caseData.id), { notes: caseData.internalNotes, updatedAt: now });
+    }
+    await batch.commit();
     await logAdminActivity(
       caseData.createdAt ? 'UPDATE_CASE' : 'CREATE_CASE',
       'case',
@@ -196,22 +204,66 @@ export async function saveCase(
   }
 }
 
+// Read a case's private notes, including notes still stored in the public document by older versions
+export async function getCaseNotes(c: DatabaseCase): Promise<string> {
+  const snap = await getDoc(doc(db, 'caseNotes', c.id));
+  return snap.exists() ? snap.data().notes || '' : c.internalNotes || '';
+}
+
+// Move notes out of public case documents written by older versions
+export async function moveNotesToPrivate(cases: DatabaseCase[]): Promise<number> {
+  const exposed = cases.filter((c) => c.internalNotes !== undefined);
+  const batch = writeBatch(db);
+  for (const c of exposed) {
+    if (c.internalNotes) {
+      batch.set(doc(db, 'caseNotes', c.id), {
+        notes: c.internalNotes,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    batch.update(doc(db, 'cases', c.docId || c.id), {
+      internalNotes: deleteField(),
+      updatedBy: 'admin',
+    });
+  }
+  await batch.commit();
+  await logAdminActivity('MOVE_NOTES', 'case', 'all', `Moved private notes for ${exposed.length} cases`);
+  return exposed.length;
+}
+
+// Subscribe to the most recent admin activity
+export function subscribeToAuditLog(
+  callback: (items: AdminActivityItem[]) => void,
+  onError?: (err: Error) => void
+): Unsubscribe {
+  return onSnapshot(
+    query(collection(db, 'adminActivity'), orderBy('timestamp', 'desc'), limit(100)),
+    (snapshot) => callback(snapshot.docs.map((d) => d.data() as AdminActivityItem)),
+    (error) => {
+      console.warn('Audit log listener error:', error);
+      if (onError) onError(error);
+    }
+  );
+}
+
 // Delete a case
 export async function deleteCaseRecord(caseId: string): Promise<void> {
   try {
-    const docRef = doc(db, 'cases', caseId);
-    await deleteDoc(docRef);
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'cases', caseId));
+    batch.delete(doc(db, 'caseNotes', caseId));
+    await batch.commit();
     await logAdminActivity('DELETE_CASE', 'case', caseId, `Deleted case ${caseId}`);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `cases/${caseId}`);
   }
 }
 
-// Seed initial verified template cases from CASES data
+// Add the fictional sample cases as drafts, under DEMO- ids so real cases are never overwritten
 export async function seedInitialDatabase(): Promise<number> {
   let seeded = 0;
   for (const c of CASES) {
-    const caseId = `JC-BD-${String(c.n).padStart(4, '0')}`;
+    const caseId = `DEMO-${String(c.n).padStart(4, '0')}`;
     const now = new Date().toISOString();
 
     const events: DatabaseEvent[] = c.tl.map(([stage, date], idx) => ({
@@ -228,19 +280,18 @@ export async function seedInitialDatabase(): Promise<number> {
 
     const initialCase: DatabaseCase = {
       id: caseId,
-      titleBn: `কেস রেকর্ড #${c.n}`,
-      titleEn: `Case Record #${c.n}`,
+      titleBn: `ডেমো কেস #${c.n}`,
+      titleEn: `Demo Case #${c.n}`,
       incidentDate: c.date,
       datePrecision: c.prec,
       dateExplanation: c.prec === 'month' ? 'Approximate month only recorded in public filings.' : '',
       complaintDate: c.filed,
       district: c.district,
-      courtName: c.court === 'demoCourt1' ? 'Sessions Court, Chattogram' : c.court === 'demoCourt2' ? 'Special Tribunal, Rajshahi' : c.court === 'demoCourt3' ? 'High Court Division' : null,
+      courtName: c.court === 'demoCourt1' ? 'Demo Sessions Court (fictional)' : c.court === 'demoCourt2' ? 'Demo Tribunal (fictional)' : c.court === 'demoCourt3' ? 'Demo High Court Division (fictional)' : null,
       legalStatus: c.status,
       verificationStatus: c.ver,
       lastVerifiedAt: c.verified || '2026-10-01',
-      publicationStatus: 'published',
-      internalNotes: 'Initial verified public dataset.',
+      publicationStatus: 'draft',
       createdAt: now,
       updatedAt: now,
       updatedBy: 'system-initialization',
@@ -249,13 +300,13 @@ export async function seedInitialDatabase(): Promise<number> {
         {
           id: 'src-1',
           caseId,
-          publisher: 'Public Legal Repository',
-          url: 'https://supremecourt.gov.bd',
-          sourceType: 'court_record',
+          publisher: DEMO_PUBLISHER,
+          url: '',
+          sourceType: 'other',
           publicationDate: c.date,
           dateAccessed: '2026-10-01',
           verificationStatus: c.ver,
-          notes: 'Official recorded milestone.',
+          notes: 'Fictional sample, not a real source.',
         },
       ],
     };
@@ -264,7 +315,7 @@ export async function seedInitialDatabase(): Promise<number> {
     seeded++;
   }
 
-  await logAdminActivity('SEED_DATABASE', 'system', 'all', `Seeded ${seeded} verified template cases.`);
+  await logAdminActivity('SEED_DATABASE', 'system', 'all', `Seeded ${seeded} fictional demo cases as drafts.`);
   return seeded;
 }
 
@@ -274,19 +325,7 @@ export async function submitCorrection(
   message: string,
   contactEmail: string | null
 ): Promise<void> {
-  // First attempt backend API route
-  try {
-    const res = await fetch('/api/corrections', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ caseId, message, contactEmail }),
-    });
-    if (res.ok) return;
-  } catch {
-    // fallback to direct Firestore write
-  }
-
-  const reqId = `CR-${Date.now()}`;
+  const reqId = `CR-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const reqRef = doc(db, 'correctionRequests', reqId);
   const payload: CorrectionItem = {
     id: reqId,
@@ -298,8 +337,49 @@ export async function submitCorrection(
   };
 
   try {
-    await setDoc(reqRef, payload);
+    // Firestore writes never settle while offline, so give up waiting after 15s
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Submission timed out')), 15000);
+    });
+    await Promise.race([setDoc(reqRef, payload), timeout]).finally(() =>
+      clearTimeout(timer)
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `correctionRequests/${reqId}`);
+  }
+}
+
+// Subscribe to correction requests for the admin review queue
+export function subscribeToCorrections(
+  callback: (items: CorrectionItem[]) => void,
+  onError?: (err: Error) => void
+): Unsubscribe {
+  return onSnapshot(
+    collection(db, 'correctionRequests'),
+    (snapshot) => {
+      const items = snapshot.docs.map(
+        (docSnap) => ({ ...docSnap.data(), id: docSnap.id }) as CorrectionItem
+      );
+      items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      callback(items);
+    },
+    (error) => {
+      console.warn('Corrections listener error:', error);
+      if (onError) onError(error);
+    }
+  );
+}
+
+// Update the review status of a correction request
+export async function updateCorrectionStatus(
+  id: string,
+  status: CorrectionItem['status']
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'correctionRequests', id), { status });
+    await logAdminActivity('UPDATE_CORRECTION', 'correction', id, `Marked ${status}`);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `correctionRequests/${id}`);
   }
 }

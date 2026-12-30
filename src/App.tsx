@@ -180,7 +180,6 @@ export default function App() {
       <Navbar
         lang={lang}
         onToggleLang={handleToggleLang}
-        onOpenAdmin={handleOpenAdmin}
       />
 
       <main id="main" className="flex-1">
@@ -193,7 +192,7 @@ export default function App() {
         />
 
         {/* B. Overview Stats counters synchronized with official judicial disclosures & live database */}
-        <Stats lang={lang} cases={liveCases} onToast={showToast} />
+        <Stats lang={lang} cases={liveCases} />
 
         {/* C. Court-Wise & Regional Judicial Analytics and Trends */}
         <JudicialVisualizations lang={lang} />
@@ -216,7 +215,6 @@ export default function App() {
           cases={liveCases}
           isDbLoaded={isDbLoaded}
           onOpenDetails={(c) => setSelectedCase(c)}
-          onOpenAdmin={handleOpenAdmin}
         />
 
         {/* G. Data Source Transparency & Integrity Verification */}
@@ -240,6 +238,7 @@ export default function App() {
         onSetLang={handleSetLang}
         onOpenPrivacy={() => setInfoType('privacy')}
         onOpenDisclaimer={() => setInfoType('disclaimer')}
+        onOpenAdmin={handleOpenAdmin}
       />
 
       {/* Interactive Modals */}

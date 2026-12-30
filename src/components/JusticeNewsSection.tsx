@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PublicNewsArticle, Language } from '../types';
-import { I18N } from '../data/i18n';
+import { I18N, formatNumber } from '../data/i18n';
 import {
   Newspaper,
   ExternalLink,
@@ -16,12 +16,16 @@ interface JusticeNewsSectionProps {
   lang: Language;
 }
 
+// Fewer cards at a time on phones keeps the page short
+const PAGE_SIZE = window.matchMedia('(min-width: 768px)').matches ? 6 : 3;
+
 export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) => {
   const t = I18N[lang];
   const [articles, setArticles] = useState<PublicNewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [isStale, setIsStale] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [publisherFilter, setPublisherFilter] = useState<string>('all');
 
   const fetchNews = async (isManual = false) => {
@@ -86,7 +90,10 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
             {/* Publisher Filter */}
             <select
               value={publisherFilter}
-              onChange={(e) => setPublisherFilter(e.target.value)}
+              onChange={(e) => {
+                setPublisherFilter(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
               className="text-xs font-semibold border border-[#CDC4B8] rounded-lg px-2.5 py-1.5 bg-white shadow-2xs cursor-pointer"
             >
               <option value="all">{lang === 'bn' ? 'সকল গণমাধ্যম' : 'All Publishers'}</option>
@@ -126,15 +133,27 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
           <div className="mt-8 p-12 text-center bg-white rounded-xl border border-dashed border-[#CDC4B8]">
             <Newspaper size={36} className="mx-auto text-[#6B635E] mb-2 opacity-60" />
             <p className="font-serif font-bold text-lg text-[#161211]">
-              {lang === 'bn' ? 'কোনো সংবাদ পাওয়া যায়নি' : 'No news articles found for this filter'}
+              {articles.length === 0
+                ? lang === 'bn'
+                  ? 'এই মুহূর্তে সংবাদ পাওয়া যাচ্ছে না'
+                  : 'News is unavailable right now'
+                : lang === 'bn'
+                  ? 'কোনো সংবাদ পাওয়া যায়নি'
+                  : 'No news articles found for this filter'}
             </p>
             <p className="text-xs text-[#6B635E] mt-1">
-              {lang === 'bn' ? 'ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।' : 'Select "All Publishers" or refresh the feed.'}
+              {articles.length === 0
+                ? lang === 'bn'
+                  ? 'সংবাদমাধ্যমের ফিডে সংযোগ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।'
+                  : 'We could not reach the news feeds. Please try again later.'
+                : lang === 'bn'
+                  ? 'ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।'
+                  : 'Select "All Publishers" or refresh the feed.'}
             </p>
           </div>
         ) : (
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredArticles.map((article) => {
+            {filteredArticles.slice(0, visibleCount).map((article) => {
               const badgeColor = getPublisherBadgeColor(article.publisher);
               return (
                 <article
@@ -192,6 +211,18 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
           </div>
         )}
 
+        {filteredArticles.length > visibleCount && (
+          <div className="mt-6 text-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+              className="btn-ghost !py-2.5 !px-6 text-sm font-bold"
+            >
+              {t.show_more} ({formatNumber(filteredArticles.length - visibleCount, lang)})
+            </button>
+          </div>
+        )}
+
         {/* Responsible AI Notice */}
         <div className="mt-6 p-4 bg-white/80 rounded-xl border border-[#E4DED7] text-xs text-[#6B635E] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span>
@@ -200,7 +231,7 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
               : 'Journalistic Integrity: The original reporting is preserved as the single source of truth. AI summaries are strictly segregated in the review queue.'}
           </span>
           <span className="text-[11px] font-mono text-[#6B635E] shrink-0">
-            {isStale && '· Cached (Offline)'}
+            {isStale && articles.length > 0 && '· Cached (Offline)'}
           </span>
         </div>
       </div>
