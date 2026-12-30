@@ -117,7 +117,10 @@ export function subscribeToAllCases(
         });
       });
       // Sort newest created first
-      items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      items.sort((a, b) =>
+        (b.createdAt || '').localeCompare(a.createdAt || '') ||
+        (b.incidentDate || '').localeCompare(a.incidentDate || '')
+      );
       callback(items);
     },
     (error) => {
@@ -166,6 +169,8 @@ export async function saveCase(
     id: caseData.id,
     titleBn: caseData.titleBn || 'শিরোনামহীন মামলা',
     titleEn: caseData.titleEn || 'Untitled Case',
+    summaryEn: caseData.summaryEn || '',
+    summaryBn: caseData.summaryBn || '',
     incidentDate: caseData.incidentDate || null,
     datePrecision: caseData.datePrecision || 'day',
     dateExplanation: caseData.dateExplanation || '',
@@ -317,6 +322,20 @@ export async function seedInitialDatabase(): Promise<number> {
 
   await logAdminActivity('SEED_DATABASE', 'system', 'all', `Seeded ${seeded} fictional demo cases as drafts.`);
   return seeded;
+}
+
+// Add the researched cases as drafts. Cases that already exist are left untouched.
+export async function importResearchedCases(existing: DatabaseCase[]): Promise<number> {
+  const { buildResearchedDrafts } = await import('../data/researchedCases');
+  const known = new Set(existing.flatMap((c) => [c.id, c.docId]));
+  const drafts = buildResearchedDrafts().filter((c) => !known.has(c.id));
+  if (drafts.length === 0) return 0;
+
+  const batch = writeBatch(db);
+  for (const c of drafts) batch.set(doc(db, 'cases', c.id), c);
+  await batch.commit();
+  await logAdminActivity('IMPORT_CASES', 'case', 'all', `Imported ${drafts.length} researched drafts`);
+  return drafts.length;
 }
 
 // Submit a correction request

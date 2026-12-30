@@ -27,3 +27,11 @@ export function getRecordBadge(
   }
   return { text: c.ver === 'partial' ? t.vs_partial : t.vs_unverified, verified: false };
 }
+
+/** Order for the public site: newest incident first, unknown dates last. Demo cases show only when there is nothing real. */
+export function arrangePublicCases(cases: CaseItem[]): CaseItem[] {
+  const real = cases.filter((c) => !isDemoCase(c));
+  return [...(real.length > 0 ? real : cases)]
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .map((c, i) => ({ ...c, n: i + 1 }));
+}

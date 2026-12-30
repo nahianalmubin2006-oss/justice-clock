@@ -33,6 +33,8 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
   );
   const [titleBn, setTitleBn] = useState(initialCase?.titleBn || '');
   const [titleEn, setTitleEn] = useState(initialCase?.titleEn || '');
+  const [summaryBn, setSummaryBn] = useState(initialCase?.summaryBn || '');
+  const [summaryEn, setSummaryEn] = useState(initialCase?.summaryEn || '');
   const [incidentDate, setIncidentDate] = useState(initialCase?.incidentDate || '');
   const [datePrecision, setDatePrecision] = useState<DatePrecision>(
     initialCase?.datePrecision || 'day'
@@ -85,10 +87,12 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
 
   // Privacy verification checkmarks
   const [privacyChecks, setPrivacyChecks] = useState({
-    minorProtected: true,
-    anonymizedTitle: true,
-    noPrivateAddress: true,
-    nonSensationalist: true,
+    // Ticked by hand for every publish, never in advance
+    minorProtected: false,
+    anonymizedTitle: false,
+    noPrivateAddress: false,
+    nonSensationalist: false,
+    sourcesRead: false,
   });
 
   const [saving, setSaving] = useState(false);
@@ -181,6 +185,8 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
         id: id.trim(),
         titleBn: titleBn.trim(),
         titleEn: titleEn.trim(),
+        summaryBn: summaryBn.trim(),
+        summaryEn: summaryEn.trim(),
         incidentDate: datePrecision === 'unknown' ? null : incidentDate || null,
         datePrecision,
         dateExplanation: dateExplanation.trim(),
@@ -608,6 +614,30 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
                 ))}
               </div>
 
+              {/* Public summary */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="lbl" htmlFor="summaryEn">Public summary in English</label>
+                  <textarea
+                    id="summaryEn"
+                    rows={4}
+                    className="field"
+                    value={summaryEn}
+                    onChange={(e) => setSummaryEn(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="lbl" htmlFor="summaryBn">Public summary in Bangla</label>
+                  <textarea
+                    id="summaryBn"
+                    rows={4}
+                    className="field"
+                    value={summaryBn}
+                    onChange={(e) => setSummaryBn(e.target.value)}
+                  />
+                </div>
+              </div>
+
               {/* Internal Reviewer Notes */}
               <div>
                 <label className="lbl">Internal Reviewer & Moderation Notes (Private)</label>
@@ -666,6 +696,16 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
                       }
                     />
                     <span>Objective, respectful, non-sensational language</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={privacyChecks.sourcesRead}
+                      onChange={(e) =>
+                        setPrivacyChecks({ ...privacyChecks, sourcesRead: e.target.checked })
+                      }
+                    />
+                    <span>I opened the sources and they match this record</span>
                   </label>
                 </div>
               </div>
