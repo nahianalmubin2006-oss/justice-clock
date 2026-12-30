@@ -13,6 +13,8 @@ import {
   probeOfficialSources,
   refreshJudicialStats,
 } from './src/server/judicialStatsService';
+import { requireAdmin } from './src/server/adminAuth';
+import { assertPublicUrl } from './src/server/safeFetch';
 
 dotenv.config();
 
@@ -32,31 +34,6 @@ let discoveredLeadsCache: any[] = [];
 // Rate-limiting tracker for refresh endpoint
 let lastManualRefreshTime = 0;
 const REFRESH_COOLDOWN_MS = 30 * 1000; // 30 seconds cooldown
-
-// URL validation helper to prevent SSRF attacks
-function isSafePublicUrl(urlString: string): boolean {
-  try {
-    const parsed = new URL(urlString);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-    const hostname = parsed.hostname.toLowerCase();
-    if (
-      hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      hostname === '::1' ||
-      hostname.endsWith('.internal') ||
-      hostname.endsWith('.local') ||
-      hostname.startsWith('10.') ||
-      hostname.startsWith('192.168.') ||
-      hostname.startsWith('172.16.') ||
-      hostname.startsWith('169.254.')
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 // 1. Health check & Config status
 app.get('/api/health', (_req: Request, res: Response) => {
@@ -161,7 +138,7 @@ app.get('/api/news/public', async (_req: Request, res: Response) => {
 });
 
 // 6. Automated News Discovery trigger (Admin Queue)
-app.post('/api/news/discover', async (_req: Request, res: Response) => {
+app.post('/api/news/discover', requireAdmin, async (_req: Request, res: Response) => {
   try {
     const rawArticles = await fetchAndFilterNews(newsSources);
 
@@ -204,14 +181,16 @@ app.get('/api/news/sources', (_req: Request, res: Response) => {
 });
 
 // 8. Test adding or checking a feed (With SSRF security validation)
-app.post('/api/news/test-feed', async (req: Request, res: Response) => {
+app.post('/api/news/test-feed', requireAdmin, async (req: Request, res: Response) => {
   const { name, feedUrl, sourceType } = req.body;
   if (!name || !feedUrl) {
     return res.status(400).json({ error: 'Name and feedUrl are required.' });
   }
 
   // SSRF prevention: validate URL before fetching
-  if (!isSafePublicUrl(feedUrl)) {
+  try {
+    await assertPublicUrl(String(feedUrl));
+  } catch {
     return res.status(400).json({
       error: 'Invalid or restricted feed URL. Only public HTTP/HTTPS URLs are allowed.',
     });
@@ -230,6 +209,7 @@ app.post('/api/news/test-feed', async (req: Request, res: Response) => {
 
   try {
     const rawArticles = await fetchAndFilterNews([newSource]);
+    if (newSource.lastError) throw new Error(newSource.lastError);
     newsSources.push(newSource);
     res.json({
       success: true,
@@ -243,17 +223,6 @@ app.post('/api/news/test-feed', async (req: Request, res: Response) => {
       error: err?.message || 'Could not fetch feed.',
     });
   }
-});
-
-// 9. Admin bootstrap check
-app.post('/api/admin/bootstrap', (req: Request, res: Response) => {
-  const { email } = req.body;
-  const isSuperadmin = email === 'nahianalmubin2006@gmail.com';
-  res.json({
-    authorized: isSuperadmin,
-    email,
-    role: isSuperadmin ? 'superadmin' : 'none',
-  });
 });
 
 // Mount Vite or static serving

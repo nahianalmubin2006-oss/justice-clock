@@ -106,7 +106,7 @@ The architecture builds on Express, Vite, React 19, and TypeScript with a clean 
 
 ## 6. Security & Access Controls
 
-- **SSRF Protection:** Custom URL validation blocks attempts to add internal/loopback IP addresses (`localhost`, `127.0.0.1`, `10.x`, `192.168.x`, `169.254.x`) or unauthorized protocols.
+- **SSRF Protection:** Feed URLs added by admins are resolved and rejected if they, or anything they redirect to, point to a private or reserved address.
 - **Rate-Limiting:** Public refresh endpoints include a 30-second cooldown per client to prevent denial-of-service against upstream sources.
 - **Zero-Trust Firestore Rules:** Strict Attribute-Based Access Control (ABAC) prevents unauthorized public writes while permitting public reads for published records and private submissions for correction requests.
 - **Secret Hygiene:** All API keys (`GEMINI_API_KEY`) reside exclusively in server-side environment variables and are never transmitted to client browsers.
@@ -177,12 +177,13 @@ Correction requests are written directly to the Firestore `correctionRequests` c
 
 ### Administrative Endpoints
 
+`POST` endpoints require an administrator's Firebase ID token in the `Authorization: Bearer <token>` header.
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `POST` | `/api/news/discover` | Automated discovery querying news feeds and generating Gemini structured leads. |
 | `GET` | `/api/news/sources` | Registry of configured media feeds. |
 | `POST` | `/api/news/test-feed` | Test and validate a new RSS feed URL (with SSRF protection). |
-| `POST` | `/api/admin/bootstrap` | Role and permission verification for authorized administrators. |
 
 ---
 

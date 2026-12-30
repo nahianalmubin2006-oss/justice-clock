@@ -126,10 +126,22 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
           <div className="mt-8 p-12 text-center bg-white rounded-xl border border-dashed border-[#CDC4B8]">
             <Newspaper size={36} className="mx-auto text-[#6B635E] mb-2 opacity-60" />
             <p className="font-serif font-bold text-lg text-[#161211]">
-              {lang === 'bn' ? 'কোনো সংবাদ পাওয়া যায়নি' : 'No news articles found for this filter'}
+              {articles.length === 0
+                ? lang === 'bn'
+                  ? 'এই মুহূর্তে সংবাদ পাওয়া যাচ্ছে না'
+                  : 'News is unavailable right now'
+                : lang === 'bn'
+                  ? 'কোনো সংবাদ পাওয়া যায়নি'
+                  : 'No news articles found for this filter'}
             </p>
             <p className="text-xs text-[#6B635E] mt-1">
-              {lang === 'bn' ? 'ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।' : 'Select "All Publishers" or refresh the feed.'}
+              {articles.length === 0
+                ? lang === 'bn'
+                  ? 'সংবাদমাধ্যমের ফিডে সংযোগ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।'
+                  : 'We could not reach the news feeds. Please try again later.'
+                : lang === 'bn'
+                  ? 'ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।'
+                  : 'Select "All Publishers" or refresh the feed.'}
             </p>
           </div>
         ) : (
@@ -200,7 +212,7 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
               : 'Journalistic Integrity: The original reporting is preserved as the single source of truth. AI summaries are strictly segregated in the review queue.'}
           </span>
           <span className="text-[11px] font-mono text-[#6B635E] shrink-0">
-            {isStale && '· Cached (Offline)'}
+            {isStale && articles.length > 0 && '· Cached (Offline)'}
           </span>
         </div>
       </div>

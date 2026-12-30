@@ -31,7 +31,7 @@ export const I18N = {
       'Demo statistics for design preview only. Not official statistics.',
     feat_title: 'Featured case timers',
     feat_sub:
-      'Each timer counts from the reported incident date. All cases here are fictional.',
+      'Each timer counts from the reported incident date. Fictional examples are labelled as demo.',
     tr_title: 'Case Tracker',
     search: 'Search by title or case ID',
     f_district: 'District',
@@ -41,12 +41,12 @@ export const I18N = {
     sort_new: 'Newest incident first',
     sort_old: 'Oldest incident first',
     all: 'All',
-    loading: 'Loading demo cases…',
+    loading: 'Loading cases…',
     empty_t: 'No cases match your search',
     empty_d: 'Try a different keyword or clear the filters.',
     reset: 'Clear filters',
     showing: (n: string | number, t: string | number) =>
-      `Showing ${n} of ${t} demo cases`,
+      `Showing ${n} of ${t} cases`,
     grid: 'Switch to list view',
     list: 'Switch to grid view',
     details: 'View Case Details',
@@ -59,8 +59,8 @@ export const I18N = {
     st_judgment: 'Judgment reported',
     st_appeal: 'Appeal',
     vs_unverified: 'Unverified',
-    vs_partial: 'Partially verified (demo)',
-    vs_verified: 'Verified (demo)',
+    vs_partial: 'Partially verified',
+    vs_verified: 'Verified',
     d_dist: {
       dhaka: 'Dhaka Division',
       chattogram: 'Chattogram Division',
@@ -102,14 +102,14 @@ export const I18N = {
       'No timer shown: the incident date is not known, so no exact elapsed time is claimed.',
     tl_title: 'Timeline',
     tl_note:
-      'Only stages present in the demo record are shown. Not every case reaches every stage.',
+      'Only stages present in the record are shown. Not every case reaches every stage.',
     allegation: 'Allegation vs. court finding',
     alleg_a:
       'Descriptions of incidents are allegations. Only a stage marked "Judgment delivered" reflects a court finding, and appeals may change it.',
     filedVsInc:
       'The filing date is different from the incident date; time elapsed is counted from the incident.',
     proto:
-      'This website is a frontend prototype. Every case, number and source in it is fictional. It is not an official government or judicial website.',
+      'Justice Clock is an independent public-awareness project. Court statistics come from published reports. Cases labelled as demo are fictional examples. This is not an official government or judicial website.',
     about_title: 'About and methodology',
     about: [
       [
@@ -144,7 +144,7 @@ export const I18N = {
     learn: 'Learn about the justice process',
     correct: 'Suggest a correction',
     shareMsg:
-      'Justice Clock — Bangladesh: a prototype that shows time elapsed since reported incidents. Demo data only.',
+      'Justice Clock — Bangladesh: see how much time has passed since reported incidents.',
     copied: 'Share message copied to clipboard.',
     copyFail: 'Could not copy automatically. Please copy the message manually.',
     process_t: 'The justice process, in outline',
@@ -169,7 +169,7 @@ export const I18N = {
       'If you submit a correction request, your message, the case ID and the optional contact email are stored privately for admin review. We must never publish victim names, photos or addresses.',
     disclaimer_t: 'Disclaimer',
     disclaimer_b:
-      'Not an official government or judicial website. All cases are fictional and for design preview only. Nothing here is legal advice.',
+      'Not an official government or judicial website. Cases labelled as demo are fictional. A case listed here does not mean anyone is guilty. Nothing here is legal advice.',
     foot_mission:
       'A public-awareness prototype about time, transparency and the hope for justice.',
     copy: '© 2026 Justice Clock (prototype)',
@@ -238,7 +238,7 @@ export const I18N = {
       'শুধু নকশা দেখানোর জন্য ডেমো পরিসংখ্যান। সরকারি পরিসংখ্যান নয়।',
     feat_title: 'নির্বাচিত মামলার টাইমার',
     feat_sub:
-      'প্রতিটি টাইমার ঘটনার তারিখ থেকে গণনা করে। এখানকার সব মামলা কাল্পনিক।',
+      'প্রতিটি টাইমার ঘটনার তারিখ থেকে গণনা করে। কাল্পনিক উদাহরণগুলো ডেমো হিসেবে চিহ্নিত।',
     tr_title: 'মামলা ট্র্যাকার',
     search: 'শিরোনাম বা মামলা নম্বর দিয়ে খুঁজুন',
     f_district: 'জেলা/বিভাগ',
@@ -248,12 +248,12 @@ export const I18N = {
     sort_new: 'নতুন ঘটনা আগে',
     sort_old: 'পুরোনো ঘটনা আগে',
     all: 'সব',
-    loading: 'ডেমো মামলা লোড হচ্ছে…',
+    loading: 'মামলা লোড হচ্ছে…',
     empty_t: 'কোনো মামলা মেলেনি',
     empty_d: 'অন্য শব্দ দিয়ে খুঁজুন অথবা ফিল্টার মুছুন।',
     reset: 'ফিল্টার মুছুন',
     showing: (n: string | number, t: string | number) =>
-      `${t}টির মধ্যে ${n}টি ডেমো মামলা দেখানো হচ্ছে`,
+      `${t}টির মধ্যে ${n}টি মামলা দেখানো হচ্ছে`,
     grid: 'তালিকা দেখুন',
     list: 'গ্রিড দেখুন',
     details: 'মামলার বিস্তারিত',
@@ -266,8 +266,8 @@ export const I18N = {
     st_judgment: 'রায় ঘোষিত',
     st_appeal: 'আপিল',
     vs_unverified: 'যাচাই হয়নি',
-    vs_partial: 'আংশিক যাচাইকৃত (ডেমো)',
-    vs_verified: 'যাচাইকৃত (ডেমো)',
+    vs_partial: 'আংশিক যাচাইকৃত',
+    vs_verified: 'যাচাইকৃত',
     d_dist: {
       dhaka: 'ঢাকা বিভাগ',
       chattogram: 'চট্টগ্রাম বিভাগ',
@@ -309,14 +309,14 @@ export const I18N = {
       'টাইমার দেখানো হয়নি: ঘটনার তারিখ জানা নেই, তাই সঠিক সময় দাবি করা হচ্ছে না।',
     tl_title: 'সময়রেখা',
     tl_note:
-      'ডেমো তথ্যে থাকা ধাপগুলোই শুধু দেখানো হয়েছে। সব মামলা সব ধাপে পৌঁছায় না।',
+      'রেকর্ডে থাকা ধাপগুলোই শুধু দেখানো হয়েছে। সব মামলা সব ধাপে পৌঁছায় না।',
     allegation: 'অভিযোগ বনাম আদালতের সিদ্ধান্ত',
     alleg_a:
       'ঘটনার বিবরণ অভিযোগ মাত্র। শুধু "রায় ঘোষণা" চিহ্নিত ধাপ আদালতের সিদ্ধান্ত বোঝায়, আর আপিলে তা বদলাতে পারে।',
     filedVsInc:
       'দায়েরের তারিখ ঘটনার তারিখ থেকে আলাদা; সময় ঘটনার দিন থেকে গোনা হয়।',
     proto:
-      'এই ওয়েবসাইট একটি ফ্রন্টএন্ড প্রোটোটাইপ। এখানকার সব মামলা, সংখ্যা ও সূত্র কাল্পনিক। এটি সরকারি বা বিচার বিভাগীয় ওয়েবসাইট নয়।',
+      'জাস্টিস ক্লক একটি স্বাধীন জনসচেতনতামূলক প্রকল্প। আদালতের পরিসংখ্যান প্রকাশিত প্রতিবেদন থেকে নেওয়া। ডেমো হিসেবে চিহ্নিত মামলাগুলো কাল্পনিক উদাহরণ। এটি সরকারি বা বিচার বিভাগীয় ওয়েবসাইট নয়।',
     about_title: 'সম্পর্কে ও পদ্ধতি',
     about: [
       [
@@ -351,7 +351,7 @@ export const I18N = {
     learn: 'বিচার প্রক্রিয়া জানুন',
     correct: 'সংশোধনের পরামর্শ দিন',
     shareMsg:
-      'জাস্টিস ক্লক — বাংলাদেশ: রিপোর্ট করা ঘটনার পর কত সময় পেরিয়েছে তা দেখানো একটি প্রোটোটাইপ। শুধু ডেমো তথ্য।',
+      'জাস্টিস ক্লক — বাংলাদেশ: রিপোর্ট করা ঘটনার পর কত সময় পেরিয়েছে তা দেখুন।',
     copied: 'শেয়ার বার্তা কপি হয়েছে।',
     copyFail: 'নিজে থেকে কপি করা যায়নি। বার্তাটি হাতে কপি করুন।',
     process_t: 'বিচার প্রক্রিয়ার সংক্ষিপ্ত রূপরেখা',
@@ -376,7 +376,7 @@ export const I18N = {
       'সংশোধনের অনুরোধ জমা দিলে আপনার বার্তা, মামলা নম্বর ও ঐচ্ছিক যোগাযোগের ইমেইল অ্যাডমিন রিভিউর জন্য গোপনে সংরক্ষিত হয়। ভুক্তভোগীর নাম, ছবি বা ঠিকানা কখনো প্রকাশ করা যাবে না।',
     disclaimer_t: 'দাবিত্যাগ',
     disclaimer_b:
-      'এটি সরকারি বা বিচার বিভাগীয় ওয়েবসাইট নয়। সব মামলা কাল্পনিক এবং শুধু নকশা দেখানোর জন্য। এখানে কিছুই আইনি পরামর্শ নয়।',
+      'এটি সরকারি বা বিচার বিভাগীয় ওয়েবসাইট নয়। ডেমো হিসেবে চিহ্নিত মামলাগুলো কাল্পনিক। এখানে কোনো মামলা থাকার অর্থ কেউ দোষী নয়। এখানে কিছুই আইনি পরামর্শ নয়।',
     foot_mission:
       'সময়, স্বচ্ছতা ও ন্যায়বিচারের প্রত্যাশা নিয়ে একটি জনসচেতনতামূলক প্রোটোটাইপ।',
     copy: '© ২০২৬ জাস্টিস ক্লক (প্রোটোটাইপ)',

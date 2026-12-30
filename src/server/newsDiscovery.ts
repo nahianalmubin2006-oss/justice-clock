@@ -1,5 +1,6 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import { XMLParser } from 'fast-xml-parser';
+import { fetchPublicUrl } from './safeFetch';
 import { NewsLeadItem, NewsSourceItem, PublicNewsArticle } from '../types';
 
 // Built-in verified reputable news sources registry
@@ -129,7 +130,9 @@ export async function fetchAndFilterNews(
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-      const res = await fetch(src.feedUrl, {
+      // Feeds added at runtime are untrusted, so their address is checked on every request
+      const fetchFeed = DEFAULT_NEWS_SOURCES.includes(src) ? fetch : fetchPublicUrl;
+      const res = await fetchFeed(src.feedUrl, {
         headers: {
           'User-Agent': 'JusticeClockBangladesh/2.0 (Public Interest Judicial Monitor; non-scraping)',
           Accept: 'application/rss+xml, application/xml, text/xml',
@@ -267,47 +270,11 @@ export async function getPublicNewsArticles(
     };
   }
 
-  // Baseline verified items if fresh fetch and cache are empty
-  const fallbackItems: PublicNewsArticle[] = [
-    {
-      id: 'news-init-1',
-      headline: 'Supreme Court Disposes of Over 98,000 Cases in 8-Month Judicial Drive',
-      publisher: 'The Daily Star',
-      articleUrl: 'https://www.thedailystar.net/news/bangladesh/crime-justice',
-      publishedAt: '2026-09-01T10:00:00Z',
-      retrievedAt: new Date().toISOString(),
-      excerpt:
-        'The Supreme Court of Bangladesh reported disposing of 98,732 cases between January and August 2026, outpacing new filings by over 13,000 cases to reduce backlog.',
-      category: 'Supreme Court Drive',
-    },
-    {
-      id: 'news-init-2',
-      headline: 'Over 4.6 Million Cases Pending Across All Judicial Tiers, Law Ministry Discloses',
-      publisher: 'Dhaka Tribune',
-      articleUrl: 'https://www.dhakatribune.com/bangladesh/court',
-      publishedAt: '2026-04-05T08:30:00Z',
-      retrievedAt: new Date().toISOString(),
-      excerpt:
-        'Official parliamentary statement reveals subordinate courts carry 4.07 million pending cases, while the higher judiciary accounts for 561,000 cases.',
-      category: 'National Judicial Statistics',
-    },
-    {
-      id: 'news-init-3',
-      headline: 'Digital Cause Lists and CMS Introduced Across Subordinate District Courts',
-      publisher: 'Prothom Alo',
-      articleUrl: 'https://en.prothomalo.com/bangladesh',
-      publishedAt: '2026-05-15T12:00:00Z',
-      retrievedAt: new Date().toISOString(),
-      excerpt:
-        'Judiciary portal expands digital service delivery allowing citizens and advocates to monitor court listings and hearings across 64 districts in real time.',
-      category: 'Judicial Reforms',
-    },
-  ];
-
+  // Nothing fetched and nothing cached: report that honestly instead of inventing articles
   return {
-    articles: fallbackItems,
-    lastUpdated: new Date().toISOString(),
-    isStale: false,
+    articles: [],
+    lastUpdated: '',
+    isStale: true,
   };
 }
 

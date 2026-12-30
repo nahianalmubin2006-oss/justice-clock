@@ -21,6 +21,7 @@ import {
   CorrectionItem,
 } from '../types';
 import { CASES } from '../data/cases';
+import { DEMO_PUBLISHER } from '../utils/caseLabels';
 
 // Transform Firestore DatabaseCase into the frontend CaseItem format
 export function toCaseItem(dbCase: DatabaseCase, index: number): CaseItem {
@@ -207,11 +208,11 @@ export async function deleteCaseRecord(caseId: string): Promise<void> {
   }
 }
 
-// Seed initial verified template cases from CASES data
+// Add the fictional sample cases as drafts, under DEMO- ids so real cases are never overwritten
 export async function seedInitialDatabase(): Promise<number> {
   let seeded = 0;
   for (const c of CASES) {
-    const caseId = `JC-BD-${String(c.n).padStart(4, '0')}`;
+    const caseId = `DEMO-${String(c.n).padStart(4, '0')}`;
     const now = new Date().toISOString();
 
     const events: DatabaseEvent[] = c.tl.map(([stage, date], idx) => ({
@@ -228,19 +229,19 @@ export async function seedInitialDatabase(): Promise<number> {
 
     const initialCase: DatabaseCase = {
       id: caseId,
-      titleBn: `কেস রেকর্ড #${c.n}`,
-      titleEn: `Case Record #${c.n}`,
+      titleBn: `ডেমো কেস #${c.n}`,
+      titleEn: `Demo Case #${c.n}`,
       incidentDate: c.date,
       datePrecision: c.prec,
       dateExplanation: c.prec === 'month' ? 'Approximate month only recorded in public filings.' : '',
       complaintDate: c.filed,
       district: c.district,
-      courtName: c.court === 'demoCourt1' ? 'Sessions Court, Chattogram' : c.court === 'demoCourt2' ? 'Special Tribunal, Rajshahi' : c.court === 'demoCourt3' ? 'High Court Division' : null,
+      courtName: c.court === 'demoCourt1' ? 'Demo Sessions Court (fictional)' : c.court === 'demoCourt2' ? 'Demo Tribunal (fictional)' : c.court === 'demoCourt3' ? 'Demo High Court Division (fictional)' : null,
       legalStatus: c.status,
       verificationStatus: c.ver,
       lastVerifiedAt: c.verified || '2026-10-01',
-      publicationStatus: 'published',
-      internalNotes: 'Initial verified public dataset.',
+      publicationStatus: 'draft',
+      internalNotes: 'Fictional demo data. Do not publish as a real case.',
       createdAt: now,
       updatedAt: now,
       updatedBy: 'system-initialization',
@@ -249,13 +250,13 @@ export async function seedInitialDatabase(): Promise<number> {
         {
           id: 'src-1',
           caseId,
-          publisher: 'Public Legal Repository',
-          url: 'https://supremecourt.gov.bd',
-          sourceType: 'court_record',
+          publisher: DEMO_PUBLISHER,
+          url: '',
+          sourceType: 'other',
           publicationDate: c.date,
           dateAccessed: '2026-10-01',
           verificationStatus: c.ver,
-          notes: 'Official recorded milestone.',
+          notes: 'Fictional sample, not a real source.',
         },
       ],
     };
@@ -264,7 +265,7 @@ export async function seedInitialDatabase(): Promise<number> {
     seeded++;
   }
 
-  await logAdminActivity('SEED_DATABASE', 'system', 'all', `Seeded ${seeded} verified template cases.`);
+  await logAdminActivity('SEED_DATABASE', 'system', 'all', `Seeded ${seeded} fictional demo cases as drafts.`);
   return seeded;
 }
 

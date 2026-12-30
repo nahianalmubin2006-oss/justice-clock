@@ -180,7 +180,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const runNewsDiscovery = async () => {
     setNewsLoading(true);
     try {
-      const res = await fetch('/api/news/discover', { method: 'POST' });
+      const res = await fetch('/api/news/discover', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${await currentUser?.getIdToken()}` },
+      });
       const data = await res.json();
       if (data.success && Array.isArray(data.leads)) {
         setNewsLeads(data.leads);
@@ -199,7 +202,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleSeedDatabase = async () => {
     try {
       const count = await seedInitialDatabase();
-      onToast(`Successfully initialized database with ${count} verified template cases.`);
+      onToast(`Added ${count} fictional demo cases as drafts.`);
     } catch (err: any) {
       onToast('Seeding failed: ' + err.message);
     }
@@ -407,7 +410,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onClick={handleSeedDatabase}
               className="w-full text-left px-3 py-2 text-xs bg-white border border-[#E4DED7] hover:border-[#8B1E2D] rounded flex items-center gap-2 text-[#6B635E] hover:text-[#8B1E2D] transition-colors"
             >
-              <Database size={14} /> Seed / Reset Initial Cases
+              <Database size={14} /> Add Demo Cases (drafts)
             </button>
             <p className="text-[11px] text-[#6B635E] mt-1.5 px-1 leading-relaxed">
               Populates Firestore with initial verified cases if database is empty.
@@ -568,7 +571,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     No cases match the filter.
                   </p>
                   <p className="text-xs text-[#6B635E] mt-1">
-                    Click "Create New Case" or "Seed Initial Verified Cases" to add records.
+                    Click "Create New Case" or "Add Demo Cases" to add records.
                   </p>
                 </div>
               ) : (

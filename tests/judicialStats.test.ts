@@ -176,17 +176,29 @@ describe('News Media Ingestion & Extraction', () => {
     expect(JUDICIAL_KEYWORDS).toContain('মামলা');
   });
 
-  it('provides cached public news articles with graceful fallback', async () => {
-    const news = await getPublicNewsArticles(false);
-    expect(news.articles).toBeDefined();
-    expect(Array.isArray(news.articles)).toBe(true);
-    expect(news.articles.length).toBeGreaterThan(0);
-    expect(news.lastUpdated).toBeDefined();
+  it('returns no articles, never placeholders, when every feed fails', async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => {
+      throw new Error('offline');
+    });
+    const news = await getPublicNewsArticles(true);
+    expect(news.articles).toHaveLength(0);
+    expect(news.isStale).toBe(true);
+  });
 
-    // Check structure of first article
-    const first = news.articles[0];
-    expect(first.headline).toBeDefined();
-    expect(first.publisher).toBeDefined();
-    expect(first.articleUrl).toMatch(/^https?:\/\//);
+  it('returns fetched articles, then serves them as stale when feeds fail', async (t) => {
+    const rss =
+      '<rss><channel><item><title>High Court verdict</title><link>https://www.thedailystar.net/a</link></item></channel></rss>';
+    const mock = t.mock.method(globalThis, 'fetch', async () => new Response(rss));
+    const fresh = await getPublicNewsArticles(true);
+    expect(fresh.articles).toHaveLength(1);
+    expect(fresh.articles[0].publisher).toBe('The Daily Star');
+    expect(fresh.isStale).toBe(false);
+
+    mock.mock.mockImplementation(async () => {
+      throw new Error('offline');
+    });
+    const stale = await getPublicNewsArticles(true);
+    expect(stale.articles).toHaveLength(1);
+    expect(stale.isStale).toBe(true);
   });
 });

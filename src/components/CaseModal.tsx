@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { CaseItem, Language } from '../types';
+import { getRecordBadge } from '../utils/caseLabels';
 import { I18N, formatDate, formatNumber } from '../data/i18n';
 import { STATUS_ICON } from '../data/cases';
 import { LiveTimer } from './LiveTimer';
@@ -119,16 +120,12 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
             <div className="flex items-center gap-2 mb-2">
               <span
                 className={`text-[10px] font-sans font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border shadow-2xs ${
-                  c.raw?.publicationStatus === 'published'
+                  getRecordBadge(c, lang).verified
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-amber-50 text-[#8B1E2D] border-amber-200'
                 }`}
               >
-                {c.raw?.publicationStatus === 'published'
-                  ? lang === 'bn'
-                    ? 'যাচাইকৃত রেকর্ড'
-                    : 'VERIFIED RECORD'
-                  : t.demo_label}
+                {getRecordBadge(c, lang).text}
               </span>
               <span className="text-xs font-mono font-bold text-[#6B635E] bg-white px-2 py-0.5 rounded border border-[#E4DED7]">
                 {c.id}
@@ -228,7 +225,7 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
         {c.sources && c.sources.length > 0 && (
           <div className="mt-6 border-t border-[#E4DED7] pt-5">
             <h4 className="font-serif font-bold text-base text-[#161211]">
-              {lang === 'bn' ? 'যাচাইকৃত তথ্যসূত্র ও নথি' : 'Verified Supporting Sources & Records'}
+              {lang === 'bn' ? 'তথ্যসূত্র ও নথি' : 'Supporting Sources & Records'}
             </h4>
             <div className="mt-3 space-y-2">
               {c.sources.map((src, i) => (

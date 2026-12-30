@@ -9,6 +9,7 @@ service cloud.firestore {
 
     function isMasterAdmin() {
       return isSignedIn() &&
+        request.auth.token.email_verified == true &&
         request.auth.token.email == 'nahianalmubin2006@gmail.com';
     }
 
