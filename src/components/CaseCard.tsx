@@ -1,6 +1,6 @@
 import React from 'react';
 import { CaseItem, Language } from '../types';
-import { getRecordBadge } from '../utils/caseLabels';
+import { getRecordBadge, isDemoCase } from '../utils/caseLabels';
 import { I18N, formatDate, formatNumber } from '../data/i18n';
 import { STATUS_ICON } from '../data/cases';
 import { LiveTimer } from './LiveTimer';
@@ -94,6 +94,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
       : t.unknown;
 
   const badge = getRecordBadge(c, lang);
+  const isDemo = isDemoCase(c);
 
   const verBadge = getVerBadge(c.ver);
   const VerIcon = verBadge.icon;
@@ -176,10 +177,12 @@ export const CaseCard: React.FC<CaseCardProps> = ({
             <span>{String((t as any)[`st_${c.status}`] || c.status)}</span>
           </span>
 
-          <span className={`badge ${verBadge.color}`}>
-            <VerIcon size={12} className="shrink-0" />
-            <span>{verBadge.label}</span>
-          </span>
+          {!isDemo && (
+            <span className={`badge ${verBadge.color}`}>
+              <VerIcon size={12} className="shrink-0" />
+              <span>{verBadge.label}</span>
+            </span>
+          )}
         </div>
 
         {/* Real-time Dynamic Live Chronometer */}
@@ -189,7 +192,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
         <div className="flex items-center gap-1.5 text-[11px] text-[#6B635E] truncate pt-0.5">
           <FileText size={12} className="shrink-0 text-[#8B1E2D]/70" />
           <span className="truncate">
-            {c.sources && c.sources.length > 0
+            {!isDemo && c.sources && c.sources.length > 0
               ? `${lang === 'bn' ? 'সূত্র' : 'Source'}: ${c.sources.map((s) => s.publisher).join(', ')}`
               : t.source}
           </span>

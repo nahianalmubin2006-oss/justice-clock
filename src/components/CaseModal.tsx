@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { CaseItem, Language } from '../types';
-import { getRecordBadge } from '../utils/caseLabels';
+import { getRecordBadge, isDemoCase } from '../utils/caseLabels';
 import { I18N, formatDate, formatNumber } from '../data/i18n';
 import { STATUS_ICON } from '../data/cases';
 import { LiveTimer } from './LiveTimer';
@@ -169,7 +169,7 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
           {row(t.location, t.d_dist[c.district])}
           {row(
             t.m_ver,
-            <span className="inline-flex items-center gap-1.5">
+            isDemoCase(c) ? t.demo_tag : <span className="inline-flex items-center gap-1.5">
               <span>{formatDate(c.verified, lang, t.unknown)}</span>
               <span className="text-[#6B635E]">—</span>
               <span className="badge !py-0.5 !px-2">
@@ -222,7 +222,7 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
         </div>
 
         {/* Supporting Sources */}
-        {c.sources && c.sources.length > 0 && (
+        {!isDemoCase(c) && c.sources && c.sources.length > 0 && (
           <div className="mt-6 border-t border-[#E4DED7] pt-5">
             <h4 className="font-serif font-bold text-base text-[#161211]">
               {lang === 'bn' ? 'তথ্যসূত্র ও নথি' : 'Supporting Sources & Records'}
@@ -260,8 +260,8 @@ export const CaseModal: React.FC<CaseModalProps> = ({ c, lang, now, onClose }) =
         {/* Modal Footer */}
         <div className="mt-6 flex items-center justify-between border-t border-[#E4DED7] pt-4 text-xs text-[#6B635E]">
           <p>
-            {c.sources && c.sources.length > 0
-              ? `${lang === 'bn' ? 'মোট নথিভুক্ত সূত্র' : 'Verified Sources'}: ${c.sources.length}`
+            {!isDemoCase(c) && c.sources && c.sources.length > 0
+              ? `${lang === 'bn' ? 'মোট নথিভুক্ত সূত্র' : 'Sources'}: ${c.sources.length}`
               : t.source}
           </p>
           <button

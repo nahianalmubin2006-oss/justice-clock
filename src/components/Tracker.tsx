@@ -6,6 +6,7 @@ import {
   CaseStatus,
   VerificationStatus,
 } from '../types';
+import { isDemoCase } from '../utils/caseLabels';
 import { I18N, formatNumber } from '../data/i18n';
 import { DISTRICTS, STATUSES, VERIFS } from '../data/cases';
 import { CaseCard } from './CaseCard';
@@ -92,7 +93,7 @@ export const Tracker: React.FC<TrackerProps> = ({
 
       const matchDist = dist === 'all' || c.district === dist;
       const matchStat = stat === 'all' || c.status === stat;
-      const matchVer = ver === 'all' || c.ver === ver;
+      const matchVer = ver === 'all' || (!isDemoCase(c) && c.ver === ver);
 
       return matchQuery && matchDist && matchStat && matchVer;
     });
