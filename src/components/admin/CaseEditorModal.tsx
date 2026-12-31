@@ -216,20 +216,20 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#26211F]/70 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E4DED7]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/70 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-line">
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-[#E4DED7] flex items-center justify-between bg-[#FAF8F5]">
+        <div className="p-4 sm:p-6 border-b border-line flex items-center justify-between bg-paper">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold bg-[#8B1E2D] text-white px-2 py-0.5 rounded">
+              <span className="text-xs font-mono font-bold bg-brand text-white px-2 py-0.5 rounded">
                 {id}
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6B635E]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-mute">
                 {initialCase?.createdAt ? 'Edit Case' : 'New Case Record'}
               </span>
             </div>
-            <h2 className="font-serif font-bold text-xl text-[#26211F] mt-1">
+            <h2 className="font-serif font-bold text-xl text-ink mt-1">
               {titleEn || 'Case Management Form'}
             </h2>
           </div>
@@ -244,7 +244,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded hover:bg-[#E4DED7] text-[#6B635E]"
+              className="p-1.5 rounded hover:bg-line text-mute"
             >
               <X size={20} />
             </button>
@@ -262,41 +262,41 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
 
           {previewMode ? (
             /* Live Preview Box */
-            <div className="bg-[#FAF8F5] p-5 rounded-lg border border-[#E4DED7] space-y-4">
+            <div className="bg-paper p-5 rounded-lg border border-line space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#8B1E2D] border border-[#8B1E2D] px-2 py-0.5 rounded">
+                <span className="text-xs font-bold text-brand border border-brand px-2 py-0.5 rounded">
                   PUBLIC WEBSITE PREVIEW
                 </span>
-                <span className="text-xs font-mono text-[#6B635E]">{id}</span>
+                <span className="text-xs font-mono text-mute">{id}</span>
               </div>
-              <h3 className="font-serif font-bold text-2xl text-[#26211F]">
+              <h3 className="font-serif font-bold text-2xl text-ink">
                 {titleBn || 'শিরোনামহীন মামলা'} / {titleEn || 'Untitled Case'}
               </h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="text-xs text-[#6B635E]">Division:</span>{' '}
+                  <span className="text-xs text-mute">Division:</span>{' '}
                   <strong className="capitalize">{district}</strong>
                 </div>
                 <div>
-                  <span className="text-xs text-[#6B635E]">Incident Date:</span>{' '}
+                  <span className="text-xs text-mute">Incident Date:</span>{' '}
                   <strong>{datePrecision === 'unknown' ? 'Unknown' : incidentDate || 'Not set'}</strong>
                 </div>
                 <div>
-                  <span className="text-xs text-[#6B635E]">Legal Status:</span>{' '}
+                  <span className="text-xs text-mute">Legal Status:</span>{' '}
                   <span className="badge">{legalStatus}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-[#6B635E]">Verification:</span>{' '}
+                  <span className="text-xs text-mute">Verification:</span>{' '}
                   <span className="badge">{verificationStatus}</span>
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase text-[#6B635E]">Timeline Events ({events.length})</p>
+                <p className="text-xs font-bold uppercase text-mute">Timeline Events ({events.length})</p>
                 <ul className="mt-2 text-xs space-y-1">
                   {events.map((ev, i) => (
-                    <li key={i} className="flex justify-between border-b border-[#E4DED7] py-1">
+                    <li key={i} className="flex justify-between border-b border-line py-1">
                       <span>{ev.titleEn} ({ev.stage})</span>
-                      <span className="text-[#6B635E]">{ev.eventDate || 'Date unrecorded'}</span>
+                      <span className="text-mute">{ev.eventDate || 'Date unrecorded'}</span>
                     </li>
                   ))}
                 </ul>
@@ -358,8 +358,8 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
               </div>
 
               {/* Dates & Location */}
-              <div className="p-4 bg-[#FAF8F5] rounded-md border border-[#E4DED7] space-y-4">
-                <h4 className="font-serif font-bold text-sm text-[#26211F]">
+              <div className="p-4 bg-paper rounded-md border border-line space-y-4">
+                <h4 className="font-serif font-bold text-sm text-ink">
                   Incident Date & Location Specifics
                 </h4>
                 <div className="grid sm:grid-cols-3 gap-4">
@@ -484,9 +484,9 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
               </div>
 
               {/* Timeline Management */}
-              <div className="border border-[#E4DED7] rounded-md p-4 space-y-3">
+              <div className="border border-line rounded-md p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-serif font-bold text-base text-[#26211F]">
+                  <h4 className="font-serif font-bold text-base text-ink">
                     Case Timeline Milestones ({events.length})
                   </h4>
                   <button
@@ -500,7 +500,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
                 {events.map((ev, index) => (
                   <div
                     key={ev.id || index}
-                    className="p-3 bg-[#FAF8F5] rounded border border-[#E4DED7] grid sm:grid-cols-5 gap-2 items-center text-xs"
+                    className="p-3 bg-paper rounded border border-line grid sm:grid-cols-5 gap-2 items-center text-xs"
                   >
                     <div>
                       <select
@@ -559,9 +559,9 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
               </div>
 
               {/* Source Management */}
-              <div className="border border-[#E4DED7] rounded-md p-4 space-y-3">
+              <div className="border border-line rounded-md p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-serif font-bold text-base text-[#26211F]">
+                  <h4 className="font-serif font-bold text-base text-ink">
                     Supporting Sources & Citations ({sources.length})
                   </h4>
                   <button
@@ -575,7 +575,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
                 {sources.map((src, index) => (
                   <div
                     key={src.id || index}
-                    className="p-3 bg-[#FAF8F5] rounded border border-[#E4DED7] grid sm:grid-cols-4 gap-2 items-center text-xs"
+                    className="p-3 bg-paper rounded border border-line grid sm:grid-cols-4 gap-2 items-center text-xs"
                   >
                     <input
                       type="text"
@@ -714,7 +714,7 @@ export const CaseEditorModal: React.FC<CaseEditorModalProps> = ({
         </div>
 
         {/* Footer controls */}
-        <div className="p-4 sm:p-6 border-t border-[#E4DED7] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 border-t border-line bg-paper flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}

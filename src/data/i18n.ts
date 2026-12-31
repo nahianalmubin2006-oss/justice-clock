@@ -10,13 +10,9 @@ export const I18N = {
     h1: 'How Long Have We Been Waiting for Justice?',
     sub: 'Behind every incident is a human life, a family, and the hope for justice.',
     intro:
-      'Justice Clock shows how much time has passed since reported incidents and gathers publicly verifiable information about each case in one place. It exists to encourage transparency and awareness.',
-    btn_explore: 'Explore Cases',
-    btn_mission: 'Our Mission',
-    clock_label: 'Time since a fictional demo incident',
+      'Justice Clock counts the time since reported rapes in Bangladesh and keeps the public record of each case in one place, so that no case is quietly forgotten.',
+    toVerdict: 'Time from incident to verdict',
     demo_tag: 'DEMO',
-    clock_note:
-      'The timer shows time since the reported incident, not the length of a court case.',
     demo_label: 'FICTIONAL DEMO DATA — NOT A REAL CASE',
     u_d: 'days',
     u_h: 'hours',
@@ -29,9 +25,6 @@ export const I18N = {
     s4: 'Judgments reported',
     stats_note:
       'Demo statistics for design preview only. Not official statistics.',
-    feat_title: 'Featured case timers',
-    feat_sub:
-      'Each timer counts from the reported incident date. Fictional examples are labelled as demo.',
     tr_title: 'Case Tracker',
     search: 'Search by title or case ID',
     f_district: 'Division',
@@ -226,12 +219,9 @@ export const I18N = {
     h1: 'বিচারের অপেক্ষা কত দীর্ঘ?',
     sub: 'প্রতিটি ঘটনার পেছনে আছে একজন মানুষ, একটি পরিবার এবং ন্যায়বিচারের প্রত্যাশা।',
     intro:
-      'রিপোর্ট করা ঘটনার পর কত সময় পেরিয়েছে, জাস্টিস ক্লক তা দেখায় এবং প্রতিটি মামলার প্রকাশ্যে যাচাইযোগ্য তথ্য এক জায়গায় রাখে। উদ্দেশ্য স্বচ্ছতা ও সচেতনতা।',
-    btn_explore: 'মামলাগুলো দেখুন',
-    btn_mission: 'আমাদের উদ্দেশ্য',
-    clock_label: 'একটি কাল্পনিক ডেমো ঘটনার পর থেকে সময়',
+      'বাংলাদেশে ধর্ষণের ঘটনার পর কত সময় পেরিয়ে গেল, জাস্টিস ক্লক তা গোনে। প্রতিটি মামলার প্রকাশ্য তথ্য এক জায়গায় রাখে, যেন কোনো মামলা নীরবে হারিয়ে না যায়।',
+    toVerdict: 'ঘটনা থেকে রায় পর্যন্ত সময়',
     demo_tag: 'ডেমো',
-    clock_note: 'টাইমারে ঘটনার পর থেকে সময় দেখানো হয়, মামলার মেয়াদ নয়।',
     demo_label: 'কাল্পনিক ডেমো তথ্য — বাস্তব মামলা নয়',
     u_d: 'দিন',
     u_h: 'ঘণ্টা',
@@ -244,9 +234,6 @@ export const I18N = {
     s4: 'রায় ঘোষিত',
     stats_note:
       'শুধু নকশা দেখানোর জন্য ডেমো পরিসংখ্যান। সরকারি পরিসংখ্যান নয়।',
-    feat_title: 'নির্বাচিত মামলার টাইমার',
-    feat_sub:
-      'প্রতিটি টাইমার ঘটনার তারিখ থেকে গণনা করে। কাল্পনিক উদাহরণগুলো ডেমো হিসেবে চিহ্নিত।',
     tr_title: 'মামলা ট্র্যাকার',
     search: 'শিরোনাম বা মামলা নম্বর দিয়ে খুঁজুন',
     f_district: 'বিভাগ',
@@ -438,8 +425,8 @@ export const toBnNum = (n: number | string): string => {
 };
 
 export const formatNumber = (n: number | string, lang: Language): string => {
-  // Numbers get thousands separators; strings (such as padded clock digits) are kept as they are
-  const text = typeof n === 'number' ? n.toLocaleString('en-US') : n;
+  // Numbers get separators, in lakhs for Bangla (১,১৬,৩৯২); strings (such as padded clock digits) are kept as they are
+  const text = typeof n === 'number' ? n.toLocaleString(lang === 'bn' ? 'en-IN' : 'en-US') : n;
   return lang === 'bn' ? toBnNum(text) : text;
 };
 

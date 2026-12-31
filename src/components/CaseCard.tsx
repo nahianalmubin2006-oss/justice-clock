@@ -5,6 +5,7 @@ import { I18N, formatDate, formatNumber } from '../data/i18n';
 import { STATUS_ICON } from '../data/cases';
 import { LiveTimer } from './LiveTimer';
 import { getApproxMonths } from '../utils/time';
+import { getCaseClock } from '../utils/caseClock';
 import {
   ArrowUpRight,
   Clock,
@@ -54,24 +55,30 @@ export const CaseCard: React.FC<CaseCardProps> = ({
     };
   };
 
+  const { at, stopped } = getCaseClock(c, now);
+  const timerCaption = stopped && (
+    <p className="mb-1.5 text-xs font-semibold text-verdict">{t.toVerdict}</p>
+  );
+
   const renderTimerArea = () => {
     if (c.prec === 'day' && c.date) {
       return (
         <div role="timer" aria-live="off" className="my-1 w-full">
-          <LiveTimer isoDate={`${c.date}T00:00:00`} now={now} small={true} lang={lang} />
+          {timerCaption}
+          <LiveTimer isoDate={`${c.date}T00:00:00`} now={at} small={true} lang={lang} daysOnly={stopped} />
         </div>
       );
     }
 
     if (c.prec === 'month' && c.date) {
-      const { years, months } = getApproxMonths(c.date, now);
+      const { years, months } = getApproxMonths(c.date, at);
       const yStr = years > 0 ? formatNumber(years, lang) : '';
       const mStr = formatNumber(months, lang);
       return (
-        <div className="my-1 p-2.5 bg-gradient-to-b from-[#FAF8F5] to-[#F5F2EC] rounded-lg border border-[#E4DED7] flex items-center gap-2.5 text-xs text-[#6B635E] shadow-2xs">
-          <Clock size={15} className="text-[#8B1E2D] shrink-0" />
+        <div className="my-1 p-2.5 bg-gradient-to-b from-paper to-paper-deep rounded-lg border border-line flex items-center gap-2.5 text-xs text-mute shadow-2xs">
+          <Clock size={15} className="text-brand shrink-0" />
           <span>
-            <strong className="text-[#161211] font-semibold">{t.approx}:</strong>{' '}
+            <strong className="text-ink-rich font-semibold">{stopped ? t.toVerdict : t.approx}:</strong>{' '}
             {t.about_n(yStr, mStr)}
           </span>
         </div>
@@ -79,8 +86,8 @@ export const CaseCard: React.FC<CaseCardProps> = ({
     }
 
     return (
-      <div className="my-1 p-2.5 bg-[#FAF8F5] rounded-lg border border-[#E4DED7] text-xs text-[#6B635E] italic flex items-center gap-2">
-        <Clock size={14} className="text-[#6B635E]/60 shrink-0" />
+      <div className="my-1 p-2.5 bg-paper rounded-lg border border-line text-xs text-mute italic flex items-center gap-2">
+        <Clock size={14} className="text-mute/60 shrink-0" />
         <span>{t.noTimer}</span>
       </div>
     );
@@ -104,7 +111,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
       case 'judgment':
         return 'from-emerald-500 to-teal-600';
       case 'trial':
-        return 'from-[#8B1E2D] to-[#b82d40]';
+        return 'from-brand to-brand-bright';
       case 'investigation':
         return 'from-amber-500 to-orange-600';
       default:
@@ -114,7 +121,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
 
   return (
     <article
-      className={`group bg-white rounded-xl border border-[#E4DED7] p-5 sm:p-6 flex flex-col gap-4 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#8B1E2D]/50 transition-all duration-200 relative overflow-hidden ${
+      className={`group bg-white rounded-xl border border-line p-5 sm:p-6 flex flex-col gap-4 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-brand/50 transition-all duration-200 relative overflow-hidden ${
         isListView ? 'lg:flex-row lg:items-center lg:justify-between' : ''
       }`}
       data-s={c.status}
@@ -133,37 +140,37 @@ export const CaseCard: React.FC<CaseCardProps> = ({
             className={`text-[10px] font-sans font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border shadow-2xs ${
               badge.verified
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                : 'bg-amber-50 text-[#8B1E2D] border-amber-200'
+                : 'bg-amber-50 text-amber-900 border-amber-200'
             }`}
           >
             {badge.text}
           </span>
 
-          <span className="text-xs font-mono font-bold text-[#6B635E] bg-[#FAF8F5] px-2.5 py-0.5 rounded-md border border-[#E4DED7] shadow-2xs">
+          <span className="text-xs font-mono font-bold text-mute bg-paper px-2.5 py-0.5 rounded-md border border-line shadow-2xs">
             {c.id}
           </span>
         </div>
 
         {/* Case Title */}
-        <h3 className="font-serif font-bold text-xl text-[#161211] group-hover:text-[#8B1E2D] transition-colors leading-snug">
+        <h3 className="font-serif font-bold text-xl text-ink-rich group-hover:text-brand transition-colors leading-snug">
           {lang === 'bn' ? c.titleBn || t.case_t(c.n) : c.titleEn || t.case_t(c.n)}
         </h3>
 
         {/* Location & Incident Date Badges */}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B635E]">
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E4DED7]/80">
-            <MapPin size={13} className="text-[#8B1E2D] shrink-0" />
+        <div className="flex flex-wrap items-center gap-3 text-xs text-mute">
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper border border-line/80">
+            <MapPin size={13} className="text-brand shrink-0" />
             <span>
               {t.location}:{' '}
-              <strong className="text-[#161211] font-semibold">{t.d_dist[c.district]}</strong>
+              <strong className="text-ink-rich font-semibold">{t.d_dist[c.district]}</strong>
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E4DED7]/80">
-            <Clock size={13} className="text-[#6B635E] shrink-0" />
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-paper border border-line/80">
+            <Clock size={13} className="text-mute shrink-0" />
             <span>
               {t.m_inc}:{' '}
-              <strong className="text-[#161211] font-semibold">{incidentDateText}</strong>
+              <strong className="text-ink-rich font-semibold">{incidentDateText}</strong>
             </span>
           </div>
         </div>
@@ -171,7 +178,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
         {/* Status and Verification Tags */}
         <div className="flex flex-wrap gap-2 pt-1">
           <span className="badge">
-            <span aria-hidden="true" className="text-[#8B1E2D] font-bold text-sm">
+            <span aria-hidden="true" className="text-brand font-bold text-sm">
               {STATUS_ICON[c.status] || '●'}
             </span>
             <span>{String((t as any)[`st_${c.status}`] || c.status)}</span>
@@ -189,8 +196,8 @@ export const CaseCard: React.FC<CaseCardProps> = ({
         <div className="pt-1">{renderTimerArea()}</div>
 
         {/* Source Citation */}
-        <div className="flex items-center gap-1.5 text-[11px] text-[#6B635E] truncate pt-0.5">
-          <FileText size={12} className="shrink-0 text-[#8B1E2D]/70" />
+        <div className="flex items-center gap-1.5 text-[11px] text-mute truncate pt-0.5">
+          <FileText size={12} className="shrink-0 text-brand/70" />
           <span className="truncate">
             {!isDemo && c.sources && c.sources.length > 0
               ? `${lang === 'bn' ? 'সূত্র' : 'Source'}: ${c.sources.map((s) => s.publisher).join(', ')}`
@@ -203,19 +210,19 @@ export const CaseCard: React.FC<CaseCardProps> = ({
       <div
         className={`mt-2 ${
           isListView
-            ? 'lg:mt-0 lg:pl-6 lg:border-l lg:border-[#E4DED7] lg:w-48 shrink-0'
+            ? 'lg:mt-0 lg:pl-6 lg:border-l lg:border-line lg:w-48 shrink-0'
             : 'mt-auto'
         }`}
       >
         <button
-          className="btn-ghost w-full text-xs font-bold !py-2.5 !px-3.5 flex items-center justify-center gap-2 group-hover:bg-[#161211] group-hover:text-[#FAF8F5] group-hover:border-[#161211] transition-all shadow-2xs"
+          className="btn-ghost w-full text-xs font-bold !py-2.5 !px-3.5 flex items-center justify-center gap-2 group-hover:bg-ink-rich group-hover:text-paper group-hover:border-ink-rich transition-all shadow-2xs"
           onClick={() => onOpenDetails(c)}
           data-open={c.id}
         >
           <span>{t.details}</span>
           <ArrowUpRight
             size={15}
-            className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 text-[#8B1E2D] group-hover:text-[#FAF8F5]"
+            className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 text-brand group-hover:text-paper"
           />
         </button>
       </div>

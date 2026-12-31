@@ -119,19 +119,19 @@ export const Tracker: React.FC<TrackerProps> = ({
     lang === 'bn' ? 'মামলা নম্বর (যেমন: JC-BD-0001) বা নাম...' : 'Filter by case ID (e.g. JC-BD-0001) or title...';
 
   return (
-    <section id="tracker" className="bg-white border-y border-[#E4DED7] relative" aria-labelledby="trT">
+    <section id="tracker" className="bg-white border-y border-line relative" aria-labelledby="trT">
       <div className="max-w-6xl mx-auto px-4 py-16 md:py-20">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E4DED7]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B1E2D] mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand mb-1">
               <SlidersHorizontal size={14} />
               <span>{lang === 'bn' ? 'কেস রিপোজিটরি ও টাইম ট্র্যাকার' : 'CASE REPOSITORY & TIME TRACKER'}</span>
             </div>
-            <h2 id="trT" className="font-serif font-bold text-3xl sm:text-4xl text-[#161211]">
+            <h2 id="trT" className="font-serif font-bold text-3xl sm:text-4xl text-ink-rich">
               {t.tr_title}
             </h2>
-            <p className="mt-1.5 text-sm text-[#6B635E]">
+            <p className="mt-1.5 text-sm text-mute">
               {lang === 'bn'
                 ? 'সরাসরি ডাটাবেস রেকর্ড অনুসন্ধান এবং আইনি পর্যায় অনুযায়ী ফিল্টার করুন।'
                 : 'Filter and inspect published cases synchronized in real-time from the database.'}
@@ -141,7 +141,7 @@ export const Tracker: React.FC<TrackerProps> = ({
           {hasActiveFilters && (
             <button
               onClick={handleReset}
-              className="px-3 py-1.5 rounded-lg border border-[#8B1E2D]/30 bg-[#8B1E2D]/5 text-xs font-bold text-[#8B1E2D] hover:bg-[#8B1E2D]/10 flex items-center gap-1.5 self-start md:self-auto transition-all shadow-2xs"
+              className="px-3 py-1.5 rounded-lg border border-brand/30 bg-brand/5 text-xs font-bold text-brand hover:bg-brand/10 flex items-center gap-1.5 self-start md:self-auto transition-all shadow-2xs"
             >
               <RotateCcw size={13} />
               <span>{t.reset}</span>
@@ -150,13 +150,13 @@ export const Tracker: React.FC<TrackerProps> = ({
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="mt-8 p-4 sm:p-5 bg-gradient-to-b from-[#FAF8F5] to-[#F5F2EC]/60 rounded-xl border border-[#E4DED7] shadow-xs">
+        <div className="mt-8 p-4 sm:p-5 bg-gradient-to-b from-paper to-paper-deep/60 rounded-xl border border-line shadow-xs">
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-12" role="search">
             {/* Search Input (Takes 5 columns on large screen) */}
             <div className="lg:col-span-5">
               <label className="lbl flex items-center justify-between" htmlFor="q">
                 <span>{t.search}</span>
-                <span className="hidden lg:inline text-[10px] text-[#6B635E] font-mono font-normal">
+                <span className="hidden lg:inline text-[10px] text-mute font-mono font-normal">
                   {lang === 'bn' ? "'/' চাপুন" : "Press '/'"}
                 </span>
               </label>
@@ -173,13 +173,13 @@ export const Tracker: React.FC<TrackerProps> = ({
                 />
                 <Search
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8B1E2D]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-brand"
                 />
                 {q && (
                   <button
                     type="button"
                     onClick={() => setQ('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B635E] hover:text-[#161211] p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-mute hover:text-ink-rich p-1"
                     aria-label="Clear search"
                   >
                     <X size={14} />
@@ -207,7 +207,7 @@ export const Tracker: React.FC<TrackerProps> = ({
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B635E]" />
+                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-mute" />
               </div>
             </div>
 
@@ -230,7 +230,7 @@ export const Tracker: React.FC<TrackerProps> = ({
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B635E]" />
+                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-mute" />
               </div>
             </div>
 
@@ -253,49 +253,49 @@ export const Tracker: React.FC<TrackerProps> = ({
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B635E]" />
+                <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-mute" />
               </div>
             </div>
           </div>
 
           {/* Active Filter Chips */}
           {hasActiveFilters && (
-            <div className="mt-3 pt-3 border-t border-[#E4DED7] flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-[#6B635E] uppercase tracking-wider">
+            <div className="mt-3 pt-3 border-t border-line flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold text-mute uppercase tracking-wider">
                 {lang === 'bn' ? 'সক্রিয় ফিল্টার:' : 'Active Filters:'}
               </span>
 
               {q.trim() && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#E4DED7] text-xs text-[#161211] shadow-2xs font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-line text-xs text-ink-rich shadow-2xs font-medium">
                   <span>"{q.trim()}"</span>
-                  <button onClick={() => setQ('')} className="hover:text-[#8B1E2D]">
+                  <button onClick={() => setQ('')} className="hover:text-brand">
                     <X size={12} />
                   </button>
                 </span>
               )}
 
               {dist !== 'all' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#E4DED7] text-xs text-[#161211] shadow-2xs font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-line text-xs text-ink-rich shadow-2xs font-medium">
                   <span>{t.d_dist[dist as District]}</span>
-                  <button onClick={() => setDist('all')} className="hover:text-[#8B1E2D]">
+                  <button onClick={() => setDist('all')} className="hover:text-brand">
                     <X size={12} />
                   </button>
                 </span>
               )}
 
               {stat !== 'all' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#E4DED7] text-xs text-[#161211] shadow-2xs font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-line text-xs text-ink-rich shadow-2xs font-medium">
                   <span>{String((t as any)[`st_${stat}`] || stat)}</span>
-                  <button onClick={() => setStat('all')} className="hover:text-[#8B1E2D]">
+                  <button onClick={() => setStat('all')} className="hover:text-brand">
                     <X size={12} />
                   </button>
                 </span>
               )}
 
               {ver !== 'all' && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#E4DED7] text-xs text-[#161211] shadow-2xs font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-line text-xs text-ink-rich shadow-2xs font-medium">
                   <span>{String((t as any)[`vs_${ver}`] || ver)}</span>
-                  <button onClick={() => setVer('all')} className="hover:text-[#8B1E2D]">
+                  <button onClick={() => setVer('all')} className="hover:text-brand">
                     <X size={12} />
                   </button>
                 </span>
@@ -305,9 +305,9 @@ export const Tracker: React.FC<TrackerProps> = ({
         </div>
 
         {/* Counter, Sorting & View-Mode Toggle Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DED7] pb-3.5">
-          <p id="count" className="text-sm font-semibold text-[#161211] flex items-center gap-2" aria-live="polite">
-            <span className="w-2 h-2 rounded-full bg-[#8B1E2D]" />
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
+          <p id="count" className="text-sm font-semibold text-ink-rich flex items-center gap-2" aria-live="polite">
+            <span className="w-2 h-2 rounded-full bg-brand" />
             <span>
               {t.showing(
                 formatNumber(filteredCases.length, lang),
@@ -321,7 +321,7 @@ export const Tracker: React.FC<TrackerProps> = ({
             <div className="relative">
               <select
                 id="sort"
-                className="text-xs font-semibold border border-[#CDC4B8] rounded-lg pl-3 pr-8 py-1.5 bg-white cursor-pointer shadow-2xs appearance-none hover:border-[#8B1E2D] transition-colors"
+                className="text-xs font-semibold border border-line-strong rounded-lg pl-3 pr-8 py-1.5 bg-white cursor-pointer shadow-2xs appearance-none hover:border-brand transition-colors"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as 'new' | 'old')}
                 aria-label={t.sort}
@@ -329,18 +329,18 @@ export const Tracker: React.FC<TrackerProps> = ({
                 <option value="new">{t.sort_new}</option>
                 <option value="old">{t.sort_old}</option>
               </select>
-              <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B635E]" />
+              <ChevronDown size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-mute" />
             </div>
 
             {/* Layout Toggle Segment */}
-            <div className="flex items-center bg-[#FAF8F5] p-0.5 rounded-lg border border-[#CDC4B8] shadow-2xs">
+            <div className="flex items-center bg-paper p-0.5 rounded-lg border border-line-strong shadow-2xs">
               <button
                 type="button"
                 onClick={() => setIsListView(false)}
                 className={`p-1.5 rounded-md flex items-center gap-1 text-xs font-bold transition-all ${
                   !isListView
-                    ? 'bg-white text-[#8B1E2D] shadow-2xs'
-                    : 'text-[#6B635E] hover:text-[#161211]'
+                    ? 'bg-white text-brand shadow-2xs'
+                    : 'text-mute hover:text-ink-rich'
                 }`}
                 aria-label="Grid layout"
                 title="Grid layout"
@@ -352,8 +352,8 @@ export const Tracker: React.FC<TrackerProps> = ({
                 onClick={() => setIsListView(true)}
                 className={`p-1.5 rounded-md flex items-center gap-1 text-xs font-bold transition-all ${
                   isListView
-                    ? 'bg-white text-[#8B1E2D] shadow-2xs'
-                    : 'text-[#6B635E] hover:text-[#161211]'
+                    ? 'bg-white text-brand shadow-2xs'
+                    : 'text-mute hover:text-ink-rich'
                 }`}
                 aria-label="List layout"
                 title="List layout"
@@ -366,16 +366,16 @@ export const Tracker: React.FC<TrackerProps> = ({
 
         {/* Content Area */}
         {isLoading ? (
-          <div id="loading" className="mt-12 text-center py-20 text-[#6B635E] space-y-3">
-            <div className="w-8 h-8 border-3 border-[#8B1E2D] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="font-serif text-lg text-[#161211] font-semibold">{t.loading}</p>
+          <div id="loading" className="mt-12 text-center py-20 text-mute space-y-3">
+            <div className="w-8 h-8 border-3 border-brand border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="font-serif text-lg text-ink-rich font-semibold">{t.loading}</p>
           </div>
         ) : cases.length === 0 ? (
-          <div className="mt-8 border border-dashed border-[#CDC4B8] bg-[#FAF8F5] rounded-xl p-10 sm:p-14 text-center space-y-4 shadow-xs">
-            <p className="font-serif font-bold text-2xl text-[#161211]">
+          <div className="mt-8 border border-dashed border-line-strong bg-paper rounded-xl p-10 sm:p-14 text-center space-y-4 shadow-xs">
+            <p className="font-serif font-bold text-2xl text-ink-rich">
               {lang === 'bn' ? 'কোনো প্রকাশিত মামলা নেই' : 'No cases yet'}
             </p>
-            <p className="text-sm text-[#6B635E] max-w-lg mx-auto leading-relaxed">
+            <p className="text-sm text-mute max-w-lg mx-auto leading-relaxed">
               {lang === 'bn'
                 ? 'এখনো কোনো মামলা প্রকাশিত হয়নি। পরে আবার দেখুন।'
                 : 'No cases have been published yet. Please check back later.'}
@@ -415,12 +415,12 @@ export const Tracker: React.FC<TrackerProps> = ({
         ) : (
           <div
             id="empty"
-            className="mt-8 border border-dashed border-[#CDC4B8] bg-[#FAF8F5]/80 rounded-xl p-12 text-center shadow-xs"
+            className="mt-8 border border-dashed border-line-strong bg-paper/80 rounded-xl p-12 text-center shadow-xs"
           >
-            <p className="font-serif font-bold text-2xl text-[#161211]">
+            <p className="font-serif font-bold text-2xl text-ink-rich">
               {t.empty_t}
             </p>
-            <p className="mt-2 text-[#6B635E] text-sm max-w-md mx-auto leading-relaxed">
+            <p className="mt-2 text-mute text-sm max-w-md mx-auto leading-relaxed">
               {t.empty_d}
             </p>
             <button

@@ -107,7 +107,7 @@ export const OFFICIAL_COURT_CASELOADS: CourtWiseCaseload[] = [
     notesEn:
       'The reported backlog fell from 659,256 on January 1 to 646,276 on August 31, 2026. The March figure given in parliament (522,331) is much lower, and the reports do not explain the difference.',
     notesBn:
-      'প্রতিবেদন অনুযায়ী জট ১ জানুয়ারির ৬৫৯,২৫৬ থেকে কমে ৩১ আগস্ট ২০২৬-এ ৬৪৬,২৭৬ হয়েছে। সংসদে দেওয়া মার্চের সংখ্যা (৫২২,৩৩১) অনেক কম; প্রতিবেদনগুলোতে এই পার্থক্যের ব্যাখ্যা নেই।',
+      'প্রতিবেদন অনুযায়ী জট ১ জানুয়ারির ৬,৫৯,২৫৬ থেকে কমে ৩১ আগস্ট ২০২৬-এ ৬,৪৬,২৭৬ হয়েছে। সংসদে দেওয়া মার্চের সংখ্যা (৫,২২,৩৩১) অনেক কম; প্রতিবেদনগুলোতে এই পার্থক্যের ব্যাখ্যা নেই।',
   },
   {
     courtId: 'appellate_division',

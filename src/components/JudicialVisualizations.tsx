@@ -30,21 +30,21 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
   const t = I18N[lang];
   const [activeTab, setActiveTab] = useState<'courts' | 'trends'>('courts');
   return (
-    <section className="bg-[#FAF8F5] border-b border-[#E4DED7] py-14 sm:py-18 relative">
+    <section className="bg-paper border-b border-line py-14 sm:py-18 relative">
       <div className="max-w-6xl mx-auto px-4">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E4DED7]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B1E2D] mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand mb-1">
               <BarChart3 size={14} />
               <span>{lang === 'bn' ? 'বিচারিক বিশ্লেষণ ও পরিসংখ্যান' : 'JUDICIAL BENCHMARKS & ANALYTICS'}</span>
             </div>
-            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#161211]">
+            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-ink-rich">
               {lang === 'bn'
                 ? 'আদালত ভিত্তিক মামলার চিত্র'
                 : 'Case Numbers by Court'}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#6B635E]">
+            <p className="mt-1 text-xs sm:text-sm text-mute">
               {lang === 'bn'
                 ? 'সুপ্রীম কোর্ট ও অধস্তন আদালতের পরিসংখ্যান এবং বার্ষিক প্রবণতা।'
                 : 'Reported figures for the Supreme Court and lower courts, with yearly trends.'}
@@ -52,14 +52,14 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
           </div>
 
           {/* Visualization Tab Switcher */}
-          <div className="flex items-center bg-white p-1 rounded-xl border border-[#E4DED7] shadow-2xs self-start md:self-auto text-xs font-semibold">
+          <div className="flex items-center bg-white p-1 rounded-xl border border-line shadow-2xs self-start md:self-auto text-xs font-semibold">
             <button
               type="button"
               onClick={() => setActiveTab('courts')}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 activeTab === 'courts'
-                  ? 'bg-[#8B1E2D] text-white shadow-xs font-bold'
-                  : 'text-[#6B635E] hover:text-[#161211]'
+                  ? 'bg-brand text-white shadow-xs font-bold'
+                  : 'text-mute hover:text-ink-rich'
               }`}
             >
               {lang === 'bn' ? 'আদালত কাঠামো' : 'Court Hierarchy'}
@@ -69,8 +69,8 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
               onClick={() => setActiveTab('trends')}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 activeTab === 'trends'
-                  ? 'bg-[#8B1E2D] text-white shadow-xs font-bold'
-                  : 'text-[#6B635E] hover:text-[#161211]'
+                  ? 'bg-brand text-white shadow-xs font-bold'
+                  : 'text-mute hover:text-ink-rich'
               }`}
             >
               {lang === 'bn' ? 'বার্ষিক প্রবণতা' : 'Historical Trends'}
@@ -87,11 +87,11 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                 return (
                   <div
                     key={court.courtId}
-                    className="bg-white p-5 sm:p-6 rounded-xl border border-[#E4DED7] shadow-xs flex flex-col justify-between"
+                    className="bg-white p-5 sm:p-6 rounded-xl border border-line shadow-xs flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center justify-between pb-3 border-b border-[#E4DED7]">
-                        <span className="font-mono text-[10px] font-bold text-[#8B1E2D] uppercase tracking-wider">
+                      <div className="flex items-center justify-between pb-3 border-b border-line">
+                        <span className="font-mono text-[10px] font-bold text-brand uppercase tracking-wider">
                           {court.reportingPeriod}
                         </span>
                         {hasClearance && (
@@ -101,28 +101,28 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                         )}
                       </div>
 
-                      <h3 className="font-serif font-bold text-lg text-[#161211] mt-3">
+                      <h3 className="font-serif font-bold text-lg text-ink-rich mt-3">
                         {lang === 'bn' ? court.nameBn : court.nameEn}
                       </h3>
 
-                      <div className="mt-4 p-3 bg-[#FAF8F5] rounded-lg border border-[#E4DED7] space-y-1.5">
+                      <div className="mt-4 p-3 bg-paper rounded-lg border border-line space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-[#6B635E]">{lang === 'bn' ? 'অনিষ্পন্ন মামলা:' : 'Pending Backlog:'}</span>
-                          <strong className="text-[#161211] font-mono text-sm">
+                          <span className="text-mute">{lang === 'bn' ? 'অনিষ্পন্ন মামলা:' : 'Pending Backlog:'}</span>
+                          <strong className="text-ink-rich font-mono text-sm">
                             {formatNumber(court.pending, lang)}
                           </strong>
                         </div>
                         {court.filings !== null && (
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#6B635E]">{lang === 'bn' ? 'নতুন ফাইলিং:' : 'New Filings:'}</span>
-                            <span className="text-[#161211] font-mono font-medium">
+                            <span className="text-mute">{lang === 'bn' ? 'নতুন ফাইলিং:' : 'New Filings:'}</span>
+                            <span className="text-ink-rich font-mono font-medium">
                               {formatNumber(court.filings, lang)}
                             </span>
                           </div>
                         )}
                         {court.disposals !== null && (
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#6B635E]">{lang === 'bn' ? 'নিষ্পত্তিকৃত:' : 'Disposals:'}</span>
+                            <span className="text-mute">{lang === 'bn' ? 'নিষ্পত্তিকৃত:' : 'Disposals:'}</span>
                             <span className="text-emerald-700 font-mono font-bold">
                               {formatNumber(court.disposals, lang)}
                             </span>
@@ -131,7 +131,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                       </div>
 
                       {/* Civil vs Criminal Breakdown */}
-                      <div className="mt-3 pt-3 border-t border-[#E4DED7] text-[11px] text-[#6B635E]">
+                      <div className="mt-3 pt-3 border-t border-line text-[11px] text-mute">
                         {court.split.asOf !== court.reportingDate && (
                           <p className="mb-1">
                             {lang === 'bn'
@@ -141,7 +141,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                               href={REPORTS.parliament2026.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#8B1E2D] hover:underline"
+                              className="text-brand hover:underline"
                             >
                               {REPORTS.parliament2026.publisher}
                             </a>
@@ -150,13 +150,13 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                         <div className="flex justify-between">
                           <span>
                             {lang === 'bn' ? 'দেওয়ানি: ' : 'Civil: '}
-                            <strong className="text-[#161211]">
+                            <strong className="text-ink-rich">
                               {formatNumber(court.split.civil, lang)}
                             </strong>
                           </span>
                           <span>
                             {lang === 'bn' ? 'ফৌজদারি: ' : 'Criminal: '}
-                            <strong className="text-[#161211]">
+                            <strong className="text-ink-rich">
                               {formatNumber(court.split.criminal, lang)}
                             </strong>
                           </span>
@@ -164,13 +164,13 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                       </div>
                     </div>
 
-                    <p className="mt-4 text-[11px] text-[#6B635E] leading-relaxed pt-3 border-t border-[#E4DED7]/70">
+                    <p className="mt-4 text-[11px] text-mute leading-relaxed pt-3 border-t border-line/70">
                       {lang === 'bn' ? court.notesBn : court.notesEn}{' '}
                       <a
                         href={court.report.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#8B1E2D] font-semibold hover:underline"
+                        className="text-brand font-semibold hover:underline"
                       >
                         {lang === 'bn' ? 'সূত্র' : 'Source'}: {court.report.publisher}
                       </a>
@@ -203,13 +203,13 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
         {/* TAB 2: HISTORICAL TRENDS (2023 - 2026) */}
         {activeTab === 'trends' && (
           <div className="mt-8 space-y-6">
-            <div className="bg-white p-6 rounded-xl border border-[#E4DED7] shadow-xs">
-              <h3 className="font-serif font-bold text-lg text-[#161211] mb-2">
+            <div className="bg-white p-6 rounded-xl border border-line shadow-xs">
+              <h3 className="font-serif font-bold text-lg text-ink-rich mb-2">
                 {lang === 'bn'
                   ? 'সুপ্রীম কোর্ট বার্ষিক মামলা ফাইলিং ও নিষ্পত্তি গতিপ্রকৃতি (২০২৩ – ২০২৬)'
                   : 'Supreme Court Annual Case Dynamics & Trajectory (2023 – 2026)'}
               </h3>
-              <p className="text-xs text-[#6B635E] mb-6">
+              <p className="text-xs text-mute mb-6">
                 {lang === 'bn'
                   ? 'সুপ্রীম কোর্টের প্রকাশিত তথ্য থেকে। অনিষ্পন্ন সংখ্যা বছরের শেষ দিনের; ২০২৬ সালের তথ্য ১ জানুয়ারি থেকে ৩১ আগস্ট পর্যন্ত। যে সংখ্যা পাওয়া যায়নি সেখানে ড্যাশ দেওয়া হয়েছে।'
                   : 'From published Supreme Court figures. Pending is the count at the end of each year; 2026 covers January 1 to August 31. A dash means we have not found a published figure.'}
@@ -218,7 +218,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E4DED7] bg-[#FAF8F5] text-[#161211]">
+                    <tr className="border-b border-line bg-paper text-ink-rich">
                       <th className="p-3 font-bold">{lang === 'bn' ? 'বছর' : 'Year'}</th>
                       <th className="p-3 font-bold">{lang === 'bn' ? 'বিভাগ / আদালত' : 'Court Tier'}</th>
                       <th className="p-3 font-bold">{lang === 'bn' ? 'নতুন ফাইলিং' : 'New Filings'}</th>
@@ -228,11 +228,11 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                       <th className="p-3 font-bold">{lang === 'bn' ? 'সূত্র' : 'Sources'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E4DED7]">
+                  <tbody className="divide-y divide-line">
                     {OFFICIAL_YEARLY_TRENDS.map((trend, idx) => (
-                      <tr key={idx} className="hover:bg-[#FAF8F5]/60 transition-colors">
-                        <td className="p-3 font-bold font-mono text-[#8B1E2D]">{trend.year}</td>
-                        <td className="p-3 font-medium text-[#161211]">{trend.court}</td>
+                      <tr key={idx} className="hover:bg-paper/60 transition-colors">
+                        <td className="p-3 font-bold font-mono text-brand">{trend.year}</td>
+                        <td className="p-3 font-medium text-ink-rich">{trend.court}</td>
                         <td className="p-3 font-mono">
                           {trend.filings ? formatNumber(trend.filings, lang) : '—'}
                         </td>
@@ -254,7 +254,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                             '—'
                           )}
                         </td>
-                        <td className="p-3 font-mono font-medium text-[#161211]">
+                        <td className="p-3 font-mono font-medium text-ink-rich">
                           {trend.pending !== null ? formatNumber(trend.pending, lang) : '—'}
                         </td>
                         <td className="p-3 text-[11px]">
@@ -267,7 +267,7 @@ export const JudicialVisualizations: React.FC<JudicialVisualizationsProps> = ({ 
                                 href={r.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="block text-[#8B1E2D] hover:underline"
+                                className="block text-brand hover:underline"
                               >
                                 {r.publisher}
                               </a>

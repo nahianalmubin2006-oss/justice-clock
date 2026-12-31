@@ -34,43 +34,43 @@ export const InfoModal: React.FC<InfoModalProps> = ({ type, lang, onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#161211]/70 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-rich/70 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-[#FAF8F5] text-[#161211] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-[#CDC4B8] shadow-2xl p-6 sm:p-8 animate-in zoom-in-95 duration-200"
+        className="bg-paper text-ink-rich rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-line-strong shadow-2xl p-6 sm:p-8 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="infoModalTitle"
       >
-        <div className="flex justify-between items-start gap-4 border-b border-[#E4DED7] pb-4">
+        <div className="flex justify-between items-start gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#8B1E2D]/10 text-[#8B1E2D]">
+            <div className="p-2 rounded-lg bg-brand/10 text-brand">
               {isPrivacy ? (
                 <ShieldCheck size={22} />
               ) : (
                 <FileWarning size={22} />
               )}
             </div>
-            <h2 id="infoModalTitle" className="font-serif font-bold text-2xl text-[#161211]">
+            <h2 id="infoModalTitle" className="font-serif font-bold text-2xl text-ink-rich">
               {title}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg border border-[#E4DED7] bg-white hover:bg-[#161211] text-[#6B635E] hover:text-[#FAF8F5] transition-all shadow-2xs active:scale-95"
+            className="p-2 rounded-lg border border-line bg-white hover:bg-ink-rich text-mute hover:text-paper transition-all shadow-2xs active:scale-95"
             aria-label={t.close}
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="mt-6 text-sm sm:text-base text-[#161211] leading-relaxed p-4 bg-white rounded-xl border border-[#E4DED7] shadow-2xs">
+        <div className="mt-6 text-sm sm:text-base text-ink-rich leading-relaxed p-4 bg-white rounded-xl border border-line shadow-2xs">
           <p>{content}</p>
         </div>
 
-        <div className="mt-8 flex justify-end border-t border-[#E4DED7] pt-4">
+        <div className="mt-8 flex justify-end border-t border-line pt-4">
           <button onClick={onClose} className="btn-primary !py-2 !px-5 text-xs shadow-md">
             {t.close}
           </button>

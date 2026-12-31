@@ -144,8 +144,6 @@ export const STATS: StatItem[] = [
   { key: 's4', count: 19 },
 ];
 
-export const HERO_DATE = '2024-01-01T00:00:00';
-
 export const DISTRICTS: District[] = [
   'dhaka',
   'chattogram',

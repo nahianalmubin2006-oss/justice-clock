@@ -30,41 +30,41 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({ isOpen, lang, onClos
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#161211]/70 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-rich/70 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-[#FAF8F5] text-[#161211] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-[#CDC4B8] shadow-2xl p-6 sm:p-8 animate-in zoom-in-95 duration-200"
+        className="bg-paper text-ink-rich rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-line-strong shadow-2xl p-6 sm:p-8 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="processModalTitle"
       >
-        <div className="flex justify-between items-start gap-4 border-b border-[#E4DED7] pb-4">
+        <div className="flex justify-between items-start gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#8B1E2D]/10 text-[#8B1E2D]">
+            <div className="p-2 rounded-lg bg-brand/10 text-brand">
               <Scale size={22} />
             </div>
-            <h2 id="processModalTitle" className="font-serif font-bold text-2xl text-[#161211]">
+            <h2 id="processModalTitle" className="font-serif font-bold text-2xl text-ink-rich">
               {t.process_t}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg border border-[#E4DED7] bg-white hover:bg-[#161211] text-[#6B635E] hover:text-[#FAF8F5] transition-all shadow-2xs active:scale-95"
+            className="p-2 rounded-lg border border-line bg-white hover:bg-ink-rich text-mute hover:text-paper transition-all shadow-2xs active:scale-95"
             aria-label={t.close}
           >
             <X size={18} />
           </button>
         </div>
 
-        <ol className="mt-6 space-y-3.5 text-sm sm:text-base text-[#161211]">
+        <ol className="mt-6 space-y-3.5 text-sm sm:text-base text-ink-rich">
           {t.process.map((step, idx) => (
             <li
               key={idx}
-              className="p-3.5 bg-white rounded-xl border border-[#E4DED7] shadow-2xs flex items-start gap-3"
+              className="p-3.5 bg-white rounded-xl border border-line shadow-2xs flex items-start gap-3"
             >
-              <span className="font-mono text-xs font-bold text-[#8B1E2D] px-2 py-0.5 rounded bg-[#8B1E2D]/5 border border-[#8B1E2D]/15 mt-0.5 shrink-0">
+              <span className="font-mono text-xs font-bold text-brand px-2 py-0.5 rounded bg-brand/5 border border-brand/15 mt-0.5 shrink-0">
                 0{idx + 1}
               </span>
               <span className="leading-relaxed font-medium">{step}</span>
@@ -72,8 +72,8 @@ export const ProcessModal: React.FC<ProcessModalProps> = ({ isOpen, lang, onClos
           ))}
         </ol>
 
-        <div className="mt-8 border-t border-[#E4DED7] pt-4">
-          <p className="text-xs text-[#6B635E] italic leading-relaxed">
+        <div className="mt-8 border-t border-line pt-4">
+          <p className="text-xs text-mute italic leading-relaxed">
             {t.process_n}
           </p>
           <div className="mt-5 flex justify-end">

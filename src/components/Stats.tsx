@@ -78,7 +78,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
           isPercentage: true,
           unit: lang === 'bn' ? 'নিষ্পত্তি ÷ নতুন মামলা' : 'disposals ÷ filings',
           icon: TrendingUp,
-          color: 'text-[#8B1E2D] bg-[#8B1E2D]/10 border-[#8B1E2D]/20',
+          color: 'text-brand bg-brand/10 border-brand/20',
           badge: lang === 'bn' ? '১০০% এর বেশি = জট হ্রাস' : '>100% = backlog falls',
           period: drive.period,
         },
@@ -103,7 +103,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
           value: statsData.totalPendingNationwide,
           unit: lang === 'bn' ? 'টি অনিষ্পন্ন মামলা' : 'total pending',
           icon: Building2,
-          color: 'text-[#8B1E2D] bg-[#8B1E2D]/10 border-[#8B1E2D]/20',
+          color: 'text-brand bg-brand/10 border-brand/20',
           badge: lang === 'bn' ? 'সংসদে রিপোর্টকৃত' : 'Parliament Disclosure',
           period: 'As of March 31, 2026',
         },
@@ -149,7 +149,7 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
         value: list.length,
         unit: lang === 'bn' ? 'টি নথি' : 'case records',
         icon: Scale,
-        color: 'text-[#8B1E2D] bg-[#8B1E2D]/10 border-[#8B1E2D]/20',
+        color: 'text-brand bg-brand/10 border-brand/20',
         badge: lang === 'bn' ? 'সরাসরি ফায়ারস্টোর' : 'Live Firestore DB',
         period: 'Real-time database sync',
       },
@@ -221,37 +221,37 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
   return (
     <section
       ref={sectionRef}
-      className="border-y border-[#E4DED7] bg-white relative overflow-hidden"
+      className="border-y border-line bg-white relative overflow-hidden"
       aria-labelledby="statsT"
     >
       <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E4DED7]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-line">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8B1E2D] bg-[#8B1E2D]/5 px-2.5 py-1 rounded-full border border-[#8B1E2D]/20">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand bg-brand/5 px-2.5 py-1 rounded-full border border-brand/20">
                 <Scale size={13} />
                 <span>{t.judicial_stats_badge}</span>
               </span>
             </div>
-            <h2 id="statsT" className="font-serif font-bold text-2xl sm:text-3xl text-[#161211] tracking-tight">
+            <h2 id="statsT" className="font-serif font-bold text-2xl sm:text-3xl text-ink-rich tracking-tight">
               {t.judicial_stats_title}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#6B635E] max-w-2xl leading-relaxed">
+            <p className="mt-1 text-xs sm:text-sm text-mute max-w-2xl leading-relaxed">
               {t.judicial_stats_subtitle}
             </p>
           </div>
 
           {/* Perspective View Switcher Tabs */}
           <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
-            <div className="inline-flex p-1 bg-[#FAF8F5] border border-[#E4DED7] rounded-xl text-xs font-semibold shadow-2xs">
+            <div className="inline-flex p-1 bg-paper border border-line rounded-xl text-xs font-semibold shadow-2xs">
               <button
                 type="button"
                 onClick={() => setViewMode('sc_drive')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   viewMode === 'sc_drive'
-                    ? 'bg-white text-[#8B1E2D] shadow-xs font-bold border border-[#E4DED7]'
-                    : 'text-[#6B635E] hover:text-[#161211]'
+                    ? 'bg-white text-brand shadow-xs font-bold border border-line'
+                    : 'text-mute hover:text-ink-rich'
                 }`}
               >
                 {t.tab_supreme_court}
@@ -261,8 +261,8 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
                 onClick={() => setViewMode('national_backlog')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   viewMode === 'national_backlog'
-                    ? 'bg-white text-[#8B1E2D] shadow-xs font-bold border border-[#E4DED7]'
-                    : 'text-[#6B635E] hover:text-[#161211]'
+                    ? 'bg-white text-brand shadow-xs font-bold border border-line'
+                    : 'text-mute hover:text-ink-rich'
                 }`}
               >
                 {t.tab_national}
@@ -272,8 +272,8 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
                 onClick={() => setViewMode('tracked_records')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   viewMode === 'tracked_records'
-                    ? 'bg-white text-[#8B1E2D] shadow-xs font-bold border border-[#E4DED7]'
-                    : 'text-[#6B635E] hover:text-[#161211]'
+                    ? 'bg-white text-brand shadow-xs font-bold border border-line'
+                    : 'text-mute hover:text-ink-rich'
                 }`}
               >
                 {lang === 'bn' ? 'কেস রেকর্ড নথি' : 'Tracked Records'}
@@ -291,11 +291,11 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
             return (
               <div
                 key={stat.id}
-                className="group relative bg-gradient-to-b from-[#FAF8F5] via-white to-[#FAF8F5] p-3.5 sm:p-6 rounded-xl border border-[#E4DED7] shadow-xs hover:shadow-md hover:border-[#8B1E2D]/40 transition-all duration-200 flex flex-col justify-between min-w-0"
+                className="group relative bg-gradient-to-b from-paper via-white to-paper p-3.5 sm:p-6 rounded-xl border border-line shadow-xs hover:shadow-md hover:border-brand/40 transition-all duration-200 flex flex-col justify-between min-w-0"
               >
                 {/* Metric Card Top */}
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-bold text-[#6B635E] tracking-tight uppercase leading-snug">
+                  <span className="text-xs font-bold text-mute tracking-tight uppercase leading-snug">
                     {stat.label}
                   </span>
                   <div className={`p-2 rounded-lg ${stat.color} shrink-0 transition-transform group-hover:scale-105 duration-200 border`}>
@@ -306,24 +306,24 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
                 {/* Metric Number */}
                 <div className="mt-4">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-serif font-bold text-2xl sm:text-4xl text-[#161211] tabular-nums tracking-tight">
+                    <span className="font-serif font-bold text-2xl sm:text-4xl text-ink-rich tabular-nums tracking-tight">
                       {stat.isPercentage
                         ? formatNumber(displayedVal.toFixed(1), lang)
                         : formatNumber(displayedVal, lang)}
                     </span>
-                    {stat.isPercentage && <span className="font-serif font-bold text-2xl text-[#8B1E2D]">%</span>}
+                    {stat.isPercentage && <span className="font-serif font-bold text-2xl text-brand">%</span>}
                   </div>
-                  <span className="text-[11px] font-medium text-[#6B635E] mt-0.5 block">
+                  <span className="text-[11px] font-medium text-mute mt-0.5 block">
                     {stat.unit}
                   </span>
                 </div>
 
                 {/* Bottom Meta & Attribution */}
-                <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#6B635E]">
-                  <span className="font-medium inline-flex items-center gap-1 text-[10px] bg-white px-2 py-0.5 rounded border border-[#E4DED7] text-[#26211F]">
+                <div className="mt-4 pt-3 border-t border-line/70 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-mute">
+                  <span className="font-medium inline-flex items-center gap-1 text-[10px] bg-white px-2 py-0.5 rounded border border-line text-ink">
                     {stat.badge}
                   </span>
-                  <span className="font-mono text-[10px] font-semibold text-[#8B1E2D]">
+                  <span className="font-mono text-[10px] font-semibold text-brand">
                     {stat.period}
                   </span>
                 </div>
@@ -333,9 +333,9 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
         </div>
 
         {/* Footer Attribution & Transparent Formula Details */}
-        {report && <div className="mt-6 pt-4 border-t border-[#E4DED7]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#6B635E]">
+        {report && <div className="mt-6 pt-4 border-t border-line/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-mute">
           <p className="leading-relaxed">
-            <strong className="text-[#161211]">{lang === 'bn' ? 'তথ্যসূত্র: ' : 'Source: '}</strong>
+            <strong className="text-ink-rich">{lang === 'bn' ? 'তথ্যসূত্র: ' : 'Source: '}</strong>
             {viewMode === 'sc_drive'
               ? lang === 'bn'
                 ? 'বাংলাদেশ সুপ্রীম কোর্টের প্রকাশিত তথ্য'
@@ -348,14 +348,14 @@ export const Stats: React.FC<StatsProps> = ({ lang, cases }) => {
           </p>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-[11px] text-[#6B635E]">
+            <span className="text-[11px] text-mute">
               {t.lbl_last_synced}: {formatDate(statsData.asOfDate, lang, '')}
             </span>
             <a
               href={report.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#8B1E2D] hover:underline font-semibold inline-flex items-center gap-1 text-[11px]"
+              className="text-brand hover:underline font-semibold inline-flex items-center gap-1 text-[11px]"
             >
               <span>{t.lbl_read_report}</span>
               <ExternalLink size={12} />

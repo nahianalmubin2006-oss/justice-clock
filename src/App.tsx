@@ -8,7 +8,10 @@ import { Stats } from './components/Stats';
 import { JudicialVisualizations } from './components/JudicialVisualizations';
 import { JusticeNewsSection } from './components/JusticeNewsSection';
 import { DataTransparencySection } from './components/DataTransparencySection';
-import { Featured } from './components/Featured';
+import { HelpBar } from './components/HelpBar';
+import { RapeNumbers } from './components/RapeNumbers';
+import { CaseClockWall } from './components/CaseClockWall';
+import { LawVsReality } from './components/LawVsReality';
 import { Tracker } from './components/Tracker';
 import { AboutSection } from './components/AboutSection';
 import { ActionSection } from './components/ActionSection';
@@ -34,7 +37,7 @@ export default function App() {
     } catch {
       // fallback
     }
-    return 'en';
+    return 'bn';
   });
 
   const [isAdminView, setIsAdminView] = useState(() => {
@@ -77,6 +80,15 @@ export default function App() {
 
   // Subscribe to published cases from Firestore
   useEffect(() => {
+    // Local preview of the unpublished drafts: npm run dev, then open /?preview=drafts. Not in the built site.
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'drafts') {
+      import('./data/researchedCases').then(({ buildResearchedDrafts }) => {
+        setLiveCases(arrangePublicCases(buildResearchedDrafts().map(toCaseItem)));
+        setIsDbLoaded(true);
+      });
+      return;
+    }
+
     const unsub = subscribeToPublishedCases(
       (dbCases: DatabaseCase[]) => {
         setIsDbLoaded(true);
@@ -146,9 +158,14 @@ export default function App() {
 
   const handleShare = async () => {
     const t = I18N[lang];
+    if (navigator.share) {
+      // Phones open their own share sheet (Messenger, WhatsApp and so on)
+      await navigator.share({ text: t.shareMsg, url: window.location.origin }).catch(() => {});
+      return;
+    }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(t.shareMsg);
+        await navigator.clipboard.writeText(`${t.shareMsg} ${window.location.origin}`);
         showToast(t.copied);
       } else {
         showToast(t.shareMsg);
@@ -171,7 +188,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#26211F]">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
       {/* Accessible skip link */}
       <a href="#main" className="skip">
         Skip to content
@@ -184,39 +201,23 @@ export default function App() {
       />
 
       <main id="main" className="flex-1">
-        {/* A. Hero section with live clock */}
-        <Hero
-          lang={lang}
-          now={now}
-          cases={liveCases}
-          onOpenDetails={(c) => setSelectedCase(c)}
-        />
+        <Hero lang={lang} now={now} cases={liveCases} onOpenDetails={setSelectedCase} />
+        <HelpBar lang={lang} />
 
-        {/* B. Overview Stats counters synchronized with official judicial disclosures & live database */}
-        <Stats lang={lang} cases={liveCases} />
-
-        {/* C. Court-Wise & Regional Judicial Analytics and Trends */}
-        <JudicialVisualizations lang={lang} />
-
-        {/* D. Verified Live Judicial & Legal Media Monitor */}
-        <JusticeNewsSection lang={lang} />
-
-        {/* E. Featured Cases with live timers */}
-        <Featured
-          lang={lang}
-          now={now}
-          cases={liveCases}
-          onOpenDetails={(c) => setSelectedCase(c)}
-        />
-
-        {/* F. Full Interactive Case Tracker with filters & sorting */}
+        {/* Rape cases first, then the wider court system */}
+        <RapeNumbers lang={lang} />
+        <CaseClockWall lang={lang} now={now} cases={liveCases} onOpenDetails={setSelectedCase} />
+        <LawVsReality lang={lang} />
         <Tracker
           lang={lang}
           now={now}
           cases={liveCases}
           isDbLoaded={isDbLoaded}
-          onOpenDetails={(c) => setSelectedCase(c)}
+          onOpenDetails={setSelectedCase}
         />
+        <JusticeNewsSection lang={lang} />
+        <Stats lang={lang} cases={liveCases} />
+        <JudicialVisualizations lang={lang} />
 
         {/* G. Data Source Transparency & Integrity Verification */}
         <DataTransparencySection lang={lang} />

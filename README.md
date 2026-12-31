@@ -4,7 +4,7 @@
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](#)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue)](#)
-[![Tests](https://img.shields.io/badge/tests-18%20passed-success)](#)
+[![Tests](https://img.shields.io/badge/tests-38%20passed-success)](#)
 [![License](https://img.shields.io/badge/license-MIT-informational)](#)
 
 ---
@@ -32,13 +32,16 @@ Unlike conventional static mockups, this platform connects to genuine public dis
 
 ## 2. Verified Data Sources
 
-Court statistics are entered by hand in `src/server/judicialStatsService.ts` from official data reported in the press. They do not update automatically. When a new report comes out, update the numbers, the source link and `FIGURES_CHECKED_ON` in that file.
+Rape statistics are entered by hand in `src/data/rapeStats.ts`. Court statistics are entered by hand in `src/server/judicialStatsService.ts` from official data reported in the press. They do not update automatically. When a new report comes out, update the numbers, the source link and `FIGURES_CHECKED_ON` in that file.
 
 | Figures | Original source | Report used |
 | :--- | :--- | :--- |
 | Supreme Court filings, disposals and backlog, Jan 1 – Aug 31, 2026 | Supreme Court of Bangladesh | [The Financial Express](https://thefinancialexpress.com.bd/national/supreme-court-clears-nearly-99000-cases-in-first-eight-months-of-2026) |
 | Pending cases nationwide and civil/criminal split, Mar 31, 2026 | Law Minister's answer in parliament | [The Daily Star](https://www.thedailystar.net/news/the-parliament-watch/parliament/news/over-46-lakh-cases-pending-across-courts-bangladesh-law-minister-4218096) |
 | Yearly filings, disposals and year-end backlog, 2023–2025 | Supreme Court of Bangladesh | Linked in each table row |
+| Rapes reported in the news, 2026 | Ain o Salish Kendra | [The Business Standard](https://www.tbsnews.net/bangladesh/638-rape-cases-451-women-face-domestic-violence-2026-ask-1647956) |
+| Rape cases filed, 2025 | Police Headquarters | [Share-Net Bangladesh](https://share-netbangladesh.org/32050-2/) |
+| How tribunal cases ended, and how long they took | Supreme Court and BRAC study | [BRAC](https://www.brac.net/stay-informed/news/conviction-rate-in-cases-of-violence-against-women-and-children-stands-at-3/) |
 | News headlines | RSS feeds of The Daily Star, Prothom Alo and Dhaka Tribune | Fetched every 15 minutes |
 
 ---
@@ -80,6 +83,11 @@ The architecture builds on Express, Vite, React 19, and TypeScript with a clean 
 
 ## 4. Dashboard Features
 
+- **Main Clock:** Brass clock with hands on Dhaka time. Whatever is passed to `<MainClock>` as children appears in its centre (`src/components/Hero.tsx`).
+- **Case Clocks:** One small clock per published case with a known date. It runs from the incident and stops at the trial court verdict.
+- **Rape in Numbers:** Published yearly figures, plus a live count of news reports from the last 24 hours that mention rape.
+- **Draft Preview:** With `npm run dev`, open `/?preview=drafts` to see the unpublished researched cases on the page. This is not part of the built site.
+- **Theme:** All colours are set once, at the top of `src/index.css`.
 - **National Judicial Metric Cards:** View total pending caseloads nationwide (`4.64M`), lower court backlogs, and the 2026 Supreme Court drive metrics (`98,732` disposals, `117.89%` clearance rate).
 - **Perspective Switcher:** Seamlessly toggle between Supreme Court 2026 Drive, National Backlog Overview, and Firestore Published Timelines.
 - **Court Breakdown:** Case numbers for the Appellate Division, High Court Division and lower courts.

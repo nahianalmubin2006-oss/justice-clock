@@ -69,19 +69,19 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
   };
 
   return (
-    <section id="news" className="bg-[#FAF8F5] border-b border-[#E4DED7] py-14 sm:py-18 relative">
+    <section id="news" className="bg-paper border-b border-line py-14 sm:py-18 relative">
       <div className="max-w-6xl mx-auto px-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E4DED7]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B1E2D] mb-1">
-              <Radio size={14} className="text-[#8B1E2D]" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand mb-1">
+              <Radio size={14} className="text-brand" />
               <span>{lang === 'bn' ? 'সরাসরি গণমাধ্যম ফিড' : 'LIVE JUDICIAL MEDIA MONITOR'}</span>
             </div>
-            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#161211]">
+            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-ink-rich">
               {t.lbl_justice_news}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#6B635E]">
+            <p className="mt-1 text-xs sm:text-sm text-mute">
               {t.lbl_justice_news_sub}
             </p>
           </div>
@@ -94,7 +94,7 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
                 setPublisherFilter(e.target.value);
                 setVisibleCount(PAGE_SIZE);
               }}
-              className="text-xs font-semibold border border-[#CDC4B8] rounded-lg px-2.5 py-1.5 bg-white shadow-2xs cursor-pointer"
+              className="text-xs font-semibold border border-line-strong rounded-lg px-2.5 py-1.5 bg-white shadow-2xs cursor-pointer"
             >
               <option value="all">{lang === 'bn' ? 'সকল গণমাধ্যম' : 'All Publishers'}</option>
               <option value="Daily Star">The Daily Star</option>
@@ -106,10 +106,10 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
             <button
               onClick={() => fetchNews(true)}
               disabled={loading}
-              className="p-1.5 rounded-lg bg-white border border-[#E4DED7] hover:border-[#8B1E2D] text-[#6B635E] hover:text-[#8B1E2D] transition-colors shadow-2xs"
+              className="p-1.5 rounded-lg bg-white border border-line hover:border-brand text-mute hover:text-brand transition-colors shadow-2xs"
               title="Refresh news feed"
             >
-              <RefreshCw size={14} className={loading ? 'animate-spin text-[#8B1E2D]' : ''} />
+              <RefreshCw size={14} className={loading ? 'animate-spin text-brand' : ''} />
             </button>
           </div>
         </div>
@@ -120,19 +120,19 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="bg-white p-5 rounded-xl border border-[#E4DED7] shadow-xs space-y-3 animate-pulse"
+                className="bg-white p-5 rounded-xl border border-line shadow-xs space-y-3 animate-pulse"
               >
-                <div className="h-4 bg-[#E4DED7]/60 rounded w-1/3" />
-                <div className="h-5 bg-[#E4DED7] rounded w-5/6" />
-                <div className="h-16 bg-[#E4DED7]/40 rounded" />
-                <div className="h-3 bg-[#E4DED7]/50 rounded w-1/4 pt-2" />
+                <div className="h-4 bg-line/60 rounded w-1/3" />
+                <div className="h-5 bg-line rounded w-5/6" />
+                <div className="h-16 bg-line/40 rounded" />
+                <div className="h-3 bg-line/50 rounded w-1/4 pt-2" />
               </div>
             ))}
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="mt-8 p-12 text-center bg-white rounded-xl border border-dashed border-[#CDC4B8]">
-            <Newspaper size={36} className="mx-auto text-[#6B635E] mb-2 opacity-60" />
-            <p className="font-serif font-bold text-lg text-[#161211]">
+          <div className="mt-8 p-12 text-center bg-white rounded-xl border border-dashed border-line-strong">
+            <Newspaper size={36} className="mx-auto text-mute mb-2 opacity-60" />
+            <p className="font-serif font-bold text-lg text-ink-rich">
               {articles.length === 0
                 ? lang === 'bn'
                   ? 'এই মুহূর্তে সংবাদ পাওয়া যাচ্ছে না'
@@ -141,7 +141,7 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
                   ? 'কোনো সংবাদ পাওয়া যায়নি'
                   : 'No news articles found for this filter'}
             </p>
-            <p className="text-xs text-[#6B635E] mt-1">
+            <p className="text-xs text-mute mt-1">
               {articles.length === 0
                 ? lang === 'bn'
                   ? 'সংবাদমাধ্যমের ফিডে সংযোগ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।'
@@ -158,14 +158,14 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
               return (
                 <article
                   key={article.id}
-                  className="group bg-white p-5 rounded-xl border border-[#E4DED7] shadow-xs hover:shadow-md hover:border-[#8B1E2D]/40 transition-all flex flex-col justify-between"
+                  className="group bg-white p-5 rounded-xl border border-line shadow-xs hover:shadow-md hover:border-brand/40 transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className={`px-2 py-0.5 rounded-full font-bold border ${badgeColor}`}>
                         {article.publisher}
                       </span>
-                      <time className="text-[#6B635E] font-mono text-[10px]">
+                      <time className="text-mute font-mono text-[10px]">
                         {new Date(article.publishedAt).toLocaleDateString(
                           lang === 'bn' ? 'bn-BD' : 'en-US',
                           { month: 'short', day: 'numeric', year: 'numeric' }
@@ -173,7 +173,7 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
                       </time>
                     </div>
 
-                    <h3 className="font-serif font-bold text-base text-[#161211] leading-snug group-hover:text-[#8B1E2D] transition-colors">
+                    <h3 className="font-serif font-bold text-base text-ink-rich leading-snug group-hover:text-brand transition-colors">
                       <a
                         href={article.articleUrl}
                         target="_blank"
@@ -185,21 +185,21 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
                     </h3>
 
                     {article.excerpt && (
-                      <p className="text-xs text-[#6B635E] leading-relaxed line-clamp-3">
+                      <p className="text-xs text-mute leading-relaxed line-clamp-3">
                         {article.excerpt}
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex items-center justify-between text-[11px]">
-                    <span className="text-[#6B635E] text-[10px] font-medium">
+                  <div className="mt-4 pt-3 border-t border-line/70 flex items-center justify-between text-[11px]">
+                    <span className="text-mute text-[10px] font-medium">
                       {article.category || 'Judicial News'}
                     </span>
                     <a
                       href={article.articleUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#8B1E2D] font-bold hover:underline inline-flex items-center gap-1"
+                      className="text-brand font-bold hover:underline inline-flex items-center gap-1"
                     >
                       <span>{lang === 'bn' ? 'মূল সংবাদ পড়ুন' : 'Read Article'}</span>
                       <ExternalLink size={12} />
@@ -224,13 +224,13 @@ export const JusticeNewsSection: React.FC<JusticeNewsSectionProps> = ({ lang }) 
         )}
 
         {/* Responsible AI Notice */}
-        <div className="mt-6 p-4 bg-white/80 rounded-xl border border-[#E4DED7] text-xs text-[#6B635E] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="mt-6 p-4 bg-white/80 rounded-xl border border-line text-xs text-mute flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span>
             {lang === 'bn'
               ? 'সাংবাদিকতার নীতি: মূল প্রতিবেদনের সত্যতা অক্ষুণ্ণ রাখা হয়েছে। কোনো সংবাদ বা আইনি বিবৃতি কৃত্রিমভাবে তৈরি করা হয় না।'
               : 'Journalistic Integrity: The original reporting is preserved as the single source of truth. AI summaries are strictly segregated in the review queue.'}
           </span>
-          <span className="text-[11px] font-mono text-[#6B635E] shrink-0">
+          <span className="text-[11px] font-mono text-mute shrink-0">
             {isStale && articles.length > 0 && '· Cached (Offline)'}
           </span>
         </div>

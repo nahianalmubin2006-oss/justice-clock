@@ -334,20 +334,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   return (
-    <div className="min-h-screen bg-[#F5F2EC] text-[#26211F] flex flex-col font-sans">
+    <div className="min-h-screen bg-paper-deep text-ink flex flex-col font-sans">
       {/* Top Admin Header */}
-      <header className="bg-[#26211F] text-white px-4 sm:px-6 py-3.5 border-b border-[#3D3531] flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow-md">
+      <header className="bg-ink text-white px-4 sm:px-6 py-3.5 border-b border-ink-rich flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow-md">
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToPublic}
-            className="flex items-center gap-1.5 text-xs text-[#FAF8F5]/80 hover:text-white bg-white/10 px-2.5 py-1.5 rounded transition-colors"
+            className="flex items-center gap-1.5 text-xs text-paper/80 hover:text-white bg-white/10 px-2.5 py-1.5 rounded transition-colors"
           >
             <ArrowLeft size={14} /> Back to Public Site
           </button>
           <div className="h-4 w-px bg-white/20 hidden sm:block" />
           <h1 className="font-serif font-bold text-base sm:text-lg flex items-center gap-2">
             <span>Justice Clock</span>
-            <span className="text-xs bg-[#8B1E2D] px-2 py-0.5 rounded font-sans tracking-wide">
+            <span className="text-xs bg-brand px-2 py-0.5 rounded font-sans tracking-wide">
               ADMIN DASHBOARD
             </span>
           </h1>
@@ -376,7 +376,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               onClick={handleSignIn}
               disabled={isSigningIn}
-              className="bg-[#8B1E2D] hover:bg-[#6f1824] disabled:opacity-60 px-3 py-1.5 rounded text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="bg-brand hover:bg-brand-deep disabled:opacity-60 px-3 py-1.5 rounded text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogIn size={13} className={isSigningIn ? 'animate-spin' : ''} />
               <span>{isSigningIn ? 'Signing In...' : 'Sign In with Google'}</span>
@@ -388,13 +388,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Main Container */}
       {!currentUser ? (
         <div className="max-w-xl mx-auto w-full px-4 py-16 text-center space-y-6">
-          <div className="bg-white p-8 rounded-lg border border-[#E4DED7] shadow-sm space-y-4">
-            <ShieldCheck size={44} className="mx-auto text-[#8B1E2D]" />
-            <h2 className="font-serif font-bold text-2xl text-[#26211F]">
+          <div className="bg-white p-8 rounded-lg border border-line shadow-sm space-y-4">
+            <ShieldCheck size={44} className="mx-auto text-brand" />
+            <h2 className="font-serif font-bold text-2xl text-ink">
               Administrator Authentication Required
             </h2>
-            <p className="text-sm text-[#6B635E] leading-relaxed">
-              This area is strictly restricted to authorized platform administrators. Please sign in with your authorized Google account (<strong className="text-[#26211F]">nahianalmubin2006@gmail.com</strong>) to manage cases, view private drafts, and review discovered news reports.
+            <p className="text-sm text-mute leading-relaxed">
+              This area is strictly restricted to authorized platform administrators. Please sign in with your authorized Google account (<strong className="text-ink">nahianalmubin2006@gmail.com</strong>) to manage cases, view private drafts, and review discovered news reports.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
@@ -422,8 +422,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('overview')}
             className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center gap-2.5 transition-colors ${
               activeTab === 'overview'
-                ? 'bg-[#8B1E2D] text-white shadow-xs'
-                : 'text-[#26211F] hover:bg-white'
+                ? 'bg-brand text-white shadow-xs'
+                : 'text-ink hover:bg-white'
             }`}
           >
             <LayoutDashboard size={17} /> Overview
@@ -432,8 +432,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('cases')}
             className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center justify-between transition-colors ${
               activeTab === 'cases'
-                ? 'bg-[#8B1E2D] text-white shadow-xs'
-                : 'text-[#26211F] hover:bg-white'
+                ? 'bg-brand text-white shadow-xs'
+                : 'text-ink hover:bg-white'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -447,8 +447,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('news')}
             className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center justify-between transition-colors ${
               activeTab === 'news'
-                ? 'bg-[#8B1E2D] text-white shadow-xs'
-                : 'text-[#26211F] hover:bg-white'
+                ? 'bg-brand text-white shadow-xs'
+                : 'text-ink hover:bg-white'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -464,8 +464,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('sources')}
             className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center gap-2.5 transition-colors ${
               activeTab === 'sources'
-                ? 'bg-[#8B1E2D] text-white shadow-xs'
-                : 'text-[#26211F] hover:bg-white'
+                ? 'bg-brand text-white shadow-xs'
+                : 'text-ink hover:bg-white'
             }`}
           >
             <Radio size={17} /> News Feed Registry
@@ -474,8 +474,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('corrections')}
             className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center gap-2.5 transition-colors ${
               activeTab === 'corrections'
-                ? 'bg-[#8B1E2D] text-white shadow-xs'
-                : 'text-[#26211F] hover:bg-white'
+                ? 'bg-brand text-white shadow-xs'
+                : 'text-ink hover:bg-white'
             }`}
           >
             <FileCheck2 size={17} /> Public Corrections
@@ -484,80 +484,80 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('audit')}
             className={`w-full text-left px-3.5 py-2.5 rounded-md text-sm font-medium flex items-center gap-2.5 transition-colors ${
               activeTab === 'audit'
-                ? 'bg-[#8B1E2D] text-white shadow-xs'
-                : 'text-[#26211F] hover:bg-white'
+                ? 'bg-brand text-white shadow-xs'
+                : 'text-ink hover:bg-white'
             }`}
           >
             <History size={17} /> Audit Log
           </button>
 
           {/* Quick Database Seeder */}
-          <div className="pt-6 border-t border-[#E4DED7] mt-6">
+          <div className="pt-6 border-t border-line mt-6">
             <button
               onClick={handleImportCases}
               disabled={casesLoading}
-              className="w-full text-left px-3 py-2 text-xs bg-white border border-[#8B1E2D] rounded flex items-center gap-2 text-[#8B1E2D] font-semibold"
+              className="w-full text-left px-3 py-2 text-xs bg-white border border-brand rounded flex items-center gap-2 text-brand font-semibold"
             >
               <Database size={14} /> Add researched cases (drafts)
             </button>
-            <p className="text-[11px] text-[#6B635E] mt-1.5 mb-4 px-1 leading-relaxed">
+            <p className="text-[11px] text-mute mt-1.5 mb-4 px-1 leading-relaxed">
               Adds nationally reported cases for you to review. Nothing is published.
             </p>
             <button
               onClick={handleSeedDatabase}
-              className="w-full text-left px-3 py-2 text-xs bg-white border border-[#E4DED7] hover:border-[#8B1E2D] rounded flex items-center gap-2 text-[#6B635E] hover:text-[#8B1E2D] transition-colors"
+              className="w-full text-left px-3 py-2 text-xs bg-white border border-line hover:border-brand rounded flex items-center gap-2 text-mute hover:text-brand transition-colors"
             >
               <Database size={14} /> Add Demo Cases (drafts)
             </button>
-            <p className="text-[11px] text-[#6B635E] mt-1.5 px-1 leading-relaxed">
+            <p className="text-[11px] text-mute mt-1.5 px-1 leading-relaxed">
               Adds fictional sample cases as unpublished drafts.
             </p>
           </div>
         </aside>
 
         {/* Tab Main Content */}
-        <main className="flex-1 bg-white p-5 sm:p-7 rounded-lg border border-[#E4DED7] shadow-xs">
+        <main className="flex-1 bg-white p-5 sm:p-7 rounded-lg border border-line shadow-xs">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif font-bold text-2xl text-[#26211F]">
+                <h2 className="font-serif font-bold text-2xl text-ink">
                   System Overview
                 </h2>
-                <p className="text-sm text-[#6B635E] mt-1">
+                <p className="text-sm text-mute mt-1">
                   Single source of truth for all tracked cases in Bangladesh. Changes made here reflect immediately on the live public website.
                 </p>
               </div>
 
               {/* Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="p-4 bg-[#FAF8F5] rounded border border-[#E4DED7]">
-                  <p className="text-xs text-[#6B635E] uppercase font-semibold">Published Live</p>
-                  <p className="font-serif font-bold text-3xl text-[#8B1E2D] mt-1">
+                <div className="p-4 bg-paper rounded border border-line">
+                  <p className="text-xs text-mute uppercase font-semibold">Published Live</p>
+                  <p className="font-serif font-bold text-3xl text-brand mt-1">
                     {publishedCount}
                   </p>
                   <p className="text-[11px] text-green-700 mt-1">Visible on public tracker</p>
                 </div>
-                <div className="p-4 bg-[#FAF8F5] rounded border border-[#E4DED7]">
-                  <p className="text-xs text-[#6B635E] uppercase font-semibold">Drafts & Verification</p>
-                  <p className="font-serif font-bold text-3xl text-[#26211F] mt-1">
+                <div className="p-4 bg-paper rounded border border-line">
+                  <p className="text-xs text-mute uppercase font-semibold">Drafts & Verification</p>
+                  <p className="font-serif font-bold text-3xl text-ink mt-1">
                     {draftCount}
                   </p>
-                  <p className="text-[11px] text-[#6B635E] mt-1">Internal only</p>
+                  <p className="text-[11px] text-mute mt-1">Internal only</p>
                 </div>
-                <div className="p-4 bg-[#FAF8F5] rounded border border-[#E4DED7]">
-                  <p className="text-xs text-[#6B635E] uppercase font-semibold">News Leads</p>
+                <div className="p-4 bg-paper rounded border border-line">
+                  <p className="text-xs text-mute uppercase font-semibold">News Leads</p>
                   <p className="font-serif font-bold text-3xl text-amber-600 mt-1">
                     {newsLeads.length}
                   </p>
-                  <p className="text-[11px] text-[#6B635E] mt-1">Discovered via RSS</p>
+                  <p className="text-[11px] text-mute mt-1">Discovered via RSS</p>
                 </div>
-                <div className="p-4 bg-[#FAF8F5] rounded border border-[#E4DED7]">
-                  <p className="text-xs text-[#6B635E] uppercase font-semibold">Archived Cases</p>
-                  <p className="font-serif font-bold text-3xl text-[#6B635E] mt-1">
+                <div className="p-4 bg-paper rounded border border-line">
+                  <p className="text-xs text-mute uppercase font-semibold">Archived Cases</p>
+                  <p className="font-serif font-bold text-3xl text-mute mt-1">
                     {archivedCount}
                   </p>
-                  <p className="text-[11px] text-[#6B635E] mt-1">Unpublished history</p>
+                  <p className="text-[11px] text-mute mt-1">Unpublished history</p>
                 </div>
               </div>
 
@@ -582,26 +582,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* System Architecture Details */}
-              <div className="border border-[#E4DED7] rounded-lg p-5 bg-[#FAF8F5]">
-                <h3 className="font-serif font-bold text-base text-[#26211F] flex items-center gap-2">
-                  <Database size={18} className="text-[#8B1E2D]" />
+              <div className="border border-line rounded-lg p-5 bg-paper">
+                <h3 className="font-serif font-bold text-base text-ink flex items-center gap-2">
+                  <Database size={18} className="text-brand" />
                   <span>Backend & Security Status</span>
                 </h3>
                 <div className="mt-3 grid sm:grid-cols-3 gap-3 text-xs">
-                  <div className="bg-white p-3 rounded border border-[#E4DED7]">
-                    <span className="text-[#6B635E] block font-medium">Database:</span>
+                  <div className="bg-white p-3 rounded border border-line">
+                    <span className="text-mute block font-medium">Database:</span>
                     <span className="font-semibold text-green-700">Firebase Cloud Firestore</span>
-                    <span className="block text-[#6B635E] font-mono text-[10px] mt-0.5">ultra-wall-9smzh</span>
+                    <span className="block text-mute font-mono text-[10px] mt-0.5">ultra-wall-9smzh</span>
                   </div>
-                  <div className="bg-white p-3 rounded border border-[#E4DED7]">
-                    <span className="text-[#6B635E] block font-medium">AI Extraction Engine:</span>
-                    <span className="font-semibold text-[#26211F]">Gemini 3.8 Flash (Server-Side)</span>
-                    <span className="block text-[#6B635E] text-[10px] mt-0.5">Automated factual parser</span>
+                  <div className="bg-white p-3 rounded border border-line">
+                    <span className="text-mute block font-medium">AI Extraction Engine:</span>
+                    <span className="font-semibold text-ink">Gemini 3.8 Flash (Server-Side)</span>
+                    <span className="block text-mute text-[10px] mt-0.5">Automated factual parser</span>
                   </div>
-                  <div className="bg-white p-3 rounded border border-[#E4DED7]">
-                    <span className="text-[#6B635E] block font-medium">Security Rules:</span>
+                  <div className="bg-white p-3 rounded border border-line">
+                    <span className="text-mute block font-medium">Security Rules:</span>
                     <span className="font-semibold text-green-700">Zero-Trust ABAC Deployed</span>
-                    <span className="block text-[#6B635E] text-[10px] mt-0.5">Strict role validation</span>
+                    <span className="block text-mute text-[10px] mt-0.5">Strict role validation</span>
                   </div>
                 </div>
               </div>
@@ -613,10 +613,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif font-bold text-2xl text-[#26211F]">
+                  <h2 className="font-serif font-bold text-2xl text-ink">
                     Case Management
                   </h2>
-                  <p className="text-xs text-[#6B635E]">
+                  <p className="text-xs text-mute">
                     Create, edit, verify, and publish case records to the live tracker.
                   </p>
                 </div>
@@ -653,7 +653,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B635E]" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-mute" />
                 </div>
                 <div>
                   <select
@@ -671,28 +671,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Cases List */}
               {casesLoading ? (
-                <div className="py-12 text-center text-sm text-[#6B635E] animate-pulse">
+                <div className="py-12 text-center text-sm text-mute animate-pulse">
                   Loading cases from Firestore...
                 </div>
               ) : filteredCases.length === 0 ? (
-                <div className="py-12 text-center border border-dashed border-[#E4DED7] rounded-lg">
-                  <p className="text-base font-serif font-bold text-[#26211F]">
+                <div className="py-12 text-center border border-dashed border-line rounded-lg">
+                  <p className="text-base font-serif font-bold text-ink">
                     No cases match the filter.
                   </p>
-                  <p className="text-xs text-[#6B635E] mt-1">
+                  <p className="text-xs text-mute mt-1">
                     Click "Create New Case" or "Add Demo Cases" to add records.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E4DED7] border border-[#E4DED7] rounded-lg overflow-hidden">
+                <div className="divide-y divide-line border border-line rounded-lg overflow-hidden">
                   {filteredCases.map((c) => (
                     <div
                       key={c.id}
-                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors"
+                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-paper transition-colors"
                     >
                       <div className="space-y-1 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold bg-[#FAF8F5] border border-[#E4DED7] px-2 py-0.5 rounded text-[#26211F]">
+                          <span className="font-mono text-xs font-bold bg-paper border border-line px-2 py-0.5 rounded text-ink">
                             {c.id}
                           </span>
                           <span
@@ -710,16 +710,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {c.legalStatus}
                           </span>
                         </div>
-                        <h4 className="font-serif font-bold text-base text-[#26211F]">
+                        <h4 className="font-serif font-bold text-base text-ink">
                           {c.titleEn}{' '}
-                          <span className="font-normal text-sm text-[#6B635E]">
+                          <span className="font-normal text-sm text-mute">
                             / {c.titleBn}
                           </span>
                         </h4>
-                        <p className="text-xs text-[#6B635E]">
-                          <span>Division: <strong className="capitalize text-[#26211F]">{c.district}</strong></span>
+                        <p className="text-xs text-mute">
+                          <span>Division: <strong className="capitalize text-ink">{c.district}</strong></span>
                           <span className="mx-2">·</span>
-                          <span>Incident: <strong className="text-[#26211F]">{c.incidentDate || 'Unknown'}</strong> ({c.datePrecision})</span>
+                          <span>Incident: <strong className="text-ink">{c.incidentDate || 'Unknown'}</strong> ({c.datePrecision})</span>
                           <span className="mx-2">·</span>
                           <span>Sources: {c.sources?.length || 0}</span>
                         </p>
@@ -762,10 +762,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif font-bold text-2xl text-[#26211F]">
+                  <h2 className="font-serif font-bold text-2xl text-ink">
                     News Discovery & Review Queue
                   </h2>
-                  <p className="text-xs text-[#6B635E]">
+                  <p className="text-xs text-mute">
                     Discovered news leads extracted via Gemini AI. Discovered items are NEVER published automatically.
                   </p>
                 </div>
@@ -780,12 +780,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {newsLeads.length === 0 ? (
-                <div className="py-12 text-center border border-dashed border-[#E4DED7] rounded-lg p-6 bg-[#FAF8F5]">
-                  <Newspaper size={32} className="mx-auto text-[#6B635E] opacity-60 mb-2" />
-                  <p className="font-serif font-bold text-lg text-[#26211F]">
+                <div className="py-12 text-center border border-dashed border-line rounded-lg p-6 bg-paper">
+                  <Newspaper size={32} className="mx-auto text-mute opacity-60 mb-2" />
+                  <p className="font-serif font-bold text-lg text-ink">
                     No leads in the review queue
                   </p>
-                  <p className="text-xs text-[#6B635E] mt-1 max-w-md mx-auto">
+                  <p className="text-xs text-mute mt-1 max-w-md mx-auto">
                     Click "Scan Feeds Now" to check registered RSS feeds from Dhaka Tribune, The Daily Star, and Prothom Alo for recent crime and judicial reporting.
                   </p>
                 </div>
@@ -794,57 +794,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {newsLeads.map((lead, idx) => (
                     <div
                       key={idx}
-                      className="p-5 border border-[#E4DED7] rounded-lg bg-[#FAF8F5] space-y-3"
+                      className="p-5 border border-line rounded-lg bg-paper space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold bg-white border border-[#E4DED7] px-2 py-0.5 rounded text-[#8B1E2D]">
+                        <span className="text-xs font-semibold bg-white border border-line px-2 py-0.5 rounded text-brand">
                           {lead.publisher}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-[#6B635E]">
+                          <span className="text-xs text-mute">
                             AI Confidence: <strong>{lead.aiConfidence}%</strong> (Estimated)
                           </span>
                           <a
                             href={lead.articleUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-[#8B1E2D] hover:underline flex items-center gap-1"
+                            className="text-xs text-brand hover:underline flex items-center gap-1"
                           >
                             <span>Read Article</span> <ExternalLink size={12} />
                           </a>
                         </div>
                       </div>
 
-                      <h3 className="font-serif font-bold text-lg text-[#26211F]">
+                      <h3 className="font-serif font-bold text-lg text-ink">
                         {lead.headline}
                       </h3>
 
-                      <p className="text-xs text-[#6B635E] leading-relaxed italic bg-white p-2.5 rounded border border-[#E4DED7]">
+                      <p className="text-xs text-mute leading-relaxed italic bg-white p-2.5 rounded border border-line">
                         "{lead.excerpt}"
                       </p>
 
                       {/* AI Structured Extraction Box */}
-                      <div className="bg-white p-3.5 rounded border border-[#E4DED7] text-xs space-y-2">
-                        <p className="font-semibold text-[#26211F]">
+                      <div className="bg-white p-3.5 rounded border border-line text-xs space-y-2">
+                        <p className="font-semibold text-ink">
                           Gemini Structured Extraction (Unverified Suggestion):
                         </p>
-                        <p className="text-[#6B635E]">{lead.aiSummary}</p>
-                        <div className="flex flex-wrap gap-3 pt-1 border-t border-[#E4DED7] text-[11px]">
+                        <p className="text-mute">{lead.aiSummary}</p>
+                        <div className="flex flex-wrap gap-3 pt-1 border-t border-line text-[11px]">
                           <span>
                             Suggested Date:{' '}
-                            <strong className="text-[#26211F]">
+                            <strong className="text-ink">
                               {lead.suggestedIncidentDate || 'Not specified'}
                             </strong>
                           </span>
                           <span>
                             Suggested Division:{' '}
-                            <strong className="text-[#26211F] capitalize">
+                            <strong className="text-ink capitalize">
                               {lead.suggestedDistrict || 'Unspecified'}
                             </strong>
                           </span>
                           <span>
                             Status:{' '}
-                            <strong className="text-[#26211F]">
+                            <strong className="text-ink">
                               {lead.suggestedStatus}
                             </strong>
                           </span>
@@ -863,7 +863,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       )}
 
                       {/* Actions */}
-                      <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#E4DED7]">
+                      <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-line">
                         <button
                           onClick={() => {
                             setNewsLeads(newsLeads.filter((_, i) => i !== idx));
@@ -891,28 +891,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'sources' && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-serif font-bold text-2xl text-[#26211F]">
+                <h2 className="font-serif font-bold text-2xl text-ink">
                   News Source Registry
                 </h2>
-                <p className="text-xs text-[#6B635E] mt-1">
+                <p className="text-xs text-mute mt-1">
                   Configured RSS and news feeds polled by the automated discovery pipeline.
                 </p>
               </div>
 
-              <div className="border border-[#E4DED7] rounded-lg divide-y divide-[#E4DED7]">
+              <div className="border border-line rounded-lg divide-y divide-line">
                 {sourcesList.map((src) => (
                   <div
                     key={src.id}
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
-                      <h4 className="font-bold text-sm text-[#26211F]">
+                      <h4 className="font-bold text-sm text-ink">
                         {src.name}
                       </h4>
-                      <p className="text-xs font-mono text-[#6B635E] mt-0.5">
+                      <p className="text-xs font-mono text-mute mt-0.5">
                         {src.feedUrl}
                       </p>
-                      <p className="text-[11px] text-[#6B635E] mt-1">
+                      <p className="text-[11px] text-mute mt-1">
                         Status: {src.enabled ? 'Active' : 'Disabled'} · Checked:{' '}
                         {src.lastCheckedAt
                           ? new Date(src.lastCheckedAt).toLocaleString()
@@ -932,24 +932,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'corrections' && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-serif font-bold text-2xl text-[#26211F]">
+                <h2 className="font-serif font-bold text-2xl text-ink">
                   Public Correction & Removal Requests
                 </h2>
-                <p className="text-xs text-[#6B635E] mt-1">
+                <p className="text-xs text-mute mt-1">
                   Private review queue for corrections submitted by families, lawyers, or the public.
                 </p>
               </div>
 
               {corrections.length === 0 ? (
-                <div className="py-8 text-center border border-dashed border-[#E4DED7] rounded-lg p-6 bg-[#FAF8F5]">
-                  <FileCheck2 size={32} className="mx-auto text-[#6B635E] opacity-60 mb-2" />
-                  <p className="font-serif font-bold text-base text-[#26211F]">
+                <div className="py-8 text-center border border-dashed border-line rounded-lg p-6 bg-paper">
+                  <FileCheck2 size={32} className="mx-auto text-mute opacity-60 mb-2" />
+                  <p className="font-serif font-bold text-base text-ink">
                     {correctionsError
                       ? 'Could not load correction requests'
                       : 'No correction requests yet'}
                   </p>
                   {correctionsError && (
-                    <p className="text-xs text-[#6B635E] mt-1">
+                    <p className="text-xs text-mute mt-1">
                       Only the superadmin account can view this queue.
                     </p>
                   )}
@@ -959,11 +959,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {corrections.map((item) => (
                     <li
                       key={item.id}
-                      className="p-4 bg-white border border-[#E4DED7] rounded-lg space-y-2"
+                      className="p-4 bg-white border border-line rounded-lg space-y-2"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B635E]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-mute">
                         <span>
-                          <strong className="text-[#26211F]">{item.caseId || 'No case ID'}</strong>
+                          <strong className="text-ink">{item.caseId || 'No case ID'}</strong>
                           {' · '}
                           {new Date(item.createdAt).toLocaleString()}
                         </span>
@@ -976,18 +976,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               e.target.value as CorrectionItem['status']
                             )
                           }
-                          className="border border-[#CDC4B8] rounded px-2 py-1 bg-white"
+                          className="border border-line-strong rounded px-2 py-1 bg-white"
                         >
                           <option value="pending">Pending</option>
                           <option value="reviewed">Reviewed</option>
                           <option value="resolved">Resolved</option>
                         </select>
                       </div>
-                      <p className="text-sm text-[#26211F] whitespace-pre-wrap break-words">
+                      <p className="text-sm text-ink whitespace-pre-wrap break-words">
                         {item.message}
                       </p>
                       {item.contactEmail && (
-                        <p className="text-xs text-[#6B635E] break-all">
+                        <p className="text-xs text-mute break-all">
                           Contact: {item.contactEmail}
                         </p>
                       )}
@@ -1002,25 +1002,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'audit' && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-serif font-bold text-2xl text-[#26211F]">Audit Log</h2>
-                <p className="text-xs text-[#6B635E] mt-1">
+                <h2 className="font-serif font-bold text-2xl text-ink">Audit Log</h2>
+                <p className="text-xs text-mute mt-1">
                   The latest 100 admin actions. Entries cannot be edited or deleted.
                 </p>
               </div>
               {auditLogs.length === 0 ? (
-                <p className="py-8 text-center text-sm text-[#6B635E] border border-dashed border-[#E4DED7] rounded-lg">
+                <p className="py-8 text-center text-sm text-mute border border-dashed border-line rounded-lg">
                   {auditError
                     ? 'Could not load the audit log. Only the superadmin account can view it.'
                     : 'No admin actions recorded yet.'}
                 </p>
               ) : (
-                <ul className="divide-y divide-[#E4DED7] border border-[#E4DED7] rounded-lg text-xs">
+                <ul className="divide-y divide-line border border-line rounded-lg text-xs">
                   {auditLogs.map((log) => (
                     <li key={log.id} className="p-3 flex flex-wrap justify-between gap-x-4 gap-y-1">
-                      <span className="text-[#26211F]">
+                      <span className="text-ink">
                         <strong>{log.action}</strong> · {log.details || log.targetId}
                       </span>
-                      <span className="text-[#6B635E]">
+                      <span className="text-mute">
                         {log.userEmail} · {new Date(log.timestamp).toLocaleString()}
                       </span>
                     </li>
