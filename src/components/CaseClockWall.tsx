@@ -112,7 +112,7 @@ export const CaseClockWall: React.FC<CaseClockWallProps> = ({ lang, now, cases, 
                 </div>
                 <span
                   className={`mt-3 self-center text-xs font-bold px-2.5 py-1 rounded-full ${
-                    stopped ? 'bg-brand/10 text-brand' : 'bg-alert-soft text-alert'
+                    stopped ? 'bg-verdict-soft text-verdict' : 'bg-alert-soft text-alert'
                   }`}
                 >
                   {stopped ? (bn ? 'রায় পর্যন্ত সময়' : 'Time to verdict') : bn ? 'ঘড়ি চলছে' : 'Still running'}

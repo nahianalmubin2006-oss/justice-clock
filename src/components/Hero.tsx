@@ -85,7 +85,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, now, cases = [], onOpenDetails
     <section
       id="home"
       className="relative text-paper bg-brand-deep"
-      style={{ backgroundImage: 'radial-gradient(circle at 75% 45%, #0F5545 0%, transparent 55%)' }}
+      style={{ backgroundImage: 'radial-gradient(circle at 75% 45%, var(--color-night-glow) 0%, transparent 60%)' }}
     >
       <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 md:pt-14 md:pb-16 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
         <div className="min-w-0">

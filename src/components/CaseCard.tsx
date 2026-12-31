@@ -57,7 +57,7 @@ export const CaseCard: React.FC<CaseCardProps> = ({
 
   const { at, stopped } = getCaseClock(c, now);
   const timerCaption = stopped && (
-    <p className="mb-1.5 text-xs font-semibold text-brand">{t.toVerdict}</p>
+    <p className="mb-1.5 text-xs font-semibold text-verdict">{t.toVerdict}</p>
   );
 
   const renderTimerArea = () => {

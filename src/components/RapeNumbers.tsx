@@ -12,14 +12,19 @@ import {
 import { CountUp } from './CountUp';
 import { ExternalLink } from 'lucide-react';
 
-const SourceLink: React.FC<{ source: Source; lang: Language; note: string }> = ({ source, lang, note }) => (
-  <p className="mt-auto pt-4 text-xs text-mute leading-relaxed">
+const SourceLink: React.FC<{ source: Source; lang: Language; note: string; onRed?: boolean }> = ({
+  source,
+  lang,
+  note,
+  onRed,
+}) => (
+  <p className={`mt-auto pt-4 text-xs leading-relaxed ${onRed ? 'text-white/90' : 'text-mute'}`}>
     {note}{' '}
     <a
       href={source.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+      className={`inline-flex items-center gap-1 font-semibold hover:underline ${onRed ? 'text-white underline' : 'text-brand'}`}
     >
       {lang === 'bn' ? 'সূত্র' : 'Source'}: {source.publisher}
       <ExternalLink size={11} aria-hidden="true" />
@@ -73,26 +78,27 @@ export const RapeNumbers: React.FC<{ lang: Language }> = ({ lang }) => {
         </p>
 
         <div className="mt-8 grid gap-4 sm:gap-5 lg:grid-cols-3">
-          <div className={`${card} lg:col-span-2 !border-brand/30`}>
-            <p className="text-sm font-semibold text-ink">
+          <div className="flex flex-col rounded-2xl bg-linear-to-br from-alert to-alert-deep text-white p-5 sm:p-6 lg:col-span-2">
+            <p className="text-sm font-semibold">
               {bn ? '২০২৬ সালে সংবাদমাধ্যমে আসা ধর্ষণের ঘটনা' : 'Rapes reported in the news in 2026'}
             </p>
-            <p className="mt-2 font-serif font-bold text-6xl sm:text-8xl leading-none text-alert">
+            <p className="mt-2 font-serif font-bold text-6xl sm:text-8xl leading-none">
               <CountUp value={ASK_2026.total} lang={lang} />
             </p>
-            <p className="mt-3 text-base sm:text-lg text-ink">
+            <p className="mt-3 text-base sm:text-lg">
               {bn ? `গড়ে প্রতি ${n(askHours)} ঘণ্টায় একটি` : `One every ${n(askHours)} hours on average`}
             </p>
-            <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-white/25 pt-4">
               {parts.map(([label, value]) => (
                 <div key={label} className="flex flex-col-reverse justify-end">
-                  <dt className="text-xs sm:text-sm text-mute leading-snug">{label}</dt>
-                  <dd className="font-serif font-bold text-2xl sm:text-3xl text-ink-rich">{n(value)}</dd>
+                  <dt className="text-xs sm:text-sm text-white/90 leading-snug">{label}</dt>
+                  <dd className="font-serif font-bold text-2xl sm:text-3xl">{n(value)}</dd>
                 </div>
               ))}
             </dl>
             <SourceLink
               source={ASK_2026.source}
+              onRed
               lang={lang}
               note={
                 bn

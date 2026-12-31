@@ -33,7 +33,7 @@ export const CaseClock: React.FC<CaseClockProps> = ({ c, lang, now }) => {
           <linearGradient id="ccBrass" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#F3DFA8" />
             <stop offset="0.4" stopColor="#B8892B" />
-            <stop offset="0.65" stopColor="#E9CD85" />
+            <stop offset="0.65" stopColor="#F0CF87" />
             <stop offset="1" stopColor="#8A6218" />
           </linearGradient>
           <linearGradient id="ccSteel" x1="0" y1="0" x2="1" y2="1">
@@ -42,12 +42,12 @@ export const CaseClock: React.FC<CaseClockProps> = ({ c, lang, now }) => {
             <stop offset="1" stopColor="#C9CFC6" />
           </linearGradient>
           <radialGradient id="ccFace" cx="0.4" cy="0.3" r="0.85">
-            <stop offset="0" stopColor="#14493D" />
-            <stop offset="1" stopColor="#07201A" />
+            <stop offset="0" stopColor="#243F66" />
+            <stop offset="1" stopColor="#0C182B" />
           </radialGradient>
         </defs>
         <circle r="98" fill={stopped ? 'url(#ccSteel)' : 'url(#ccBrass)'} />
-        <circle r="91" fill="#061A16" />
+        <circle r="91" fill="#080F1B" />
         <circle r="89" fill="url(#ccFace)" />
         {Array.from({ length: 60 }, (_, i) => {
           const lit = running && i <= parts.s;
@@ -57,7 +57,7 @@ export const CaseClock: React.FC<CaseClockProps> = ({ c, lang, now }) => {
               y1={-83}
               y2={i % 5 === 0 ? -73 : -78}
               transform={`rotate(${i * 6})`}
-              stroke={lit ? '#FF8A73' : '#E9CD85'}
+              stroke={lit ? '#FF8F83' : '#F0CF87'}
               strokeOpacity={lit ? 1 : 0.4}
               strokeWidth={i % 5 === 0 ? 2.6 : 1.4}
               strokeLinecap="round"
@@ -66,7 +66,7 @@ export const CaseClock: React.FC<CaseClockProps> = ({ c, lang, now }) => {
         })}
         {running && (
           <g transform={`rotate(${parts.s * 6})`}>
-            <circle cy="-66" r="3.6" fill="#FF8A73" />
+            <circle cy="-66" r="3.6" fill="#FF8F83" />
           </g>
         )}
       </svg>

@@ -59,15 +59,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                 height="100%"
                 viewBox="0 0 32 32"
                 fill="none"
-                stroke="#F8F5EC"
+                stroke="#F8F6F1"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 className="w-full h-full"
                 aria-hidden="true"
               >
-                <circle cx="16" cy="16" r="13" stroke="#F8F5EC" strokeWidth="1.8" />
-                <path d="M16 8v8l5 3" stroke="#F8F5EC" strokeWidth="2" />
-                <circle cx="16" cy="16" r="1.8" fill="#F8F5EC" />
+                <circle cx="16" cy="16" r="13" stroke="#F8F6F1" strokeWidth="1.8" />
+                <path d="M16 8v8l5 3" stroke="#F8F6F1" strokeWidth="2" />
+                <circle cx="16" cy="16" r="1.8" fill="#F8F6F1" />
               </svg>
             </div>
 

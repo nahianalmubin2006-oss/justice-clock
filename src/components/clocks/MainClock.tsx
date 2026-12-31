@@ -32,13 +32,13 @@ export const MainClock: React.FC<MainClockProps> = ({ lang, now, children }) => 
             <stop offset="1" stopColor="#DDBB69" />
           </linearGradient>
           <radialGradient id="mcFace" cx="0.4" cy="0.3" r="0.85">
-            <stop offset="0" stopColor="#14493D" />
-            <stop offset="0.6" stopColor="#0B2F27" />
-            <stop offset="1" stopColor="#061A16" />
+            <stop offset="0" stopColor="#243F66" />
+            <stop offset="0.6" stopColor="#15294A" />
+            <stop offset="1" stopColor="#080F1B" />
           </radialGradient>
           <radialGradient id="mcCentre" cx="0.4" cy="0.25" r="0.9">
             <stop offset="0" stopColor="#FFFDF6" />
-            <stop offset="1" stopColor="#EFE8D3" />
+            <stop offset="1" stopColor="#EDE8DC" />
           </radialGradient>
           <filter id="mcShadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor="#000" floodOpacity="0.45" />
@@ -46,10 +46,10 @@ export const MainClock: React.FC<MainClockProps> = ({ lang, now, children }) => 
         </defs>
 
         <circle r="244" fill="url(#mcBrass)" filter="url(#mcShadow)" />
-        <circle r="232" fill="#061A16" />
+        <circle r="232" fill="#080F1B" />
         <circle r="228" fill="url(#mcFace)" />
         {/* Kantha running stitch */}
-        <circle r="219" fill="none" stroke="#E9CD85" strokeWidth="1.6" strokeDasharray="8 6" opacity="0.5" />
+        <circle r="219" fill="none" stroke="#F0CF87" strokeWidth="1.6" strokeDasharray="8 6" opacity="0.5" />
 
         {Array.from({ length: 60 }, (_, i) => (
           <line
@@ -57,7 +57,7 @@ export const MainClock: React.FC<MainClockProps> = ({ lang, now, children }) => 
             y1={-208}
             y2={i % 5 === 0 ? -192 : -202}
             transform={`rotate(${i * 6})`}
-            stroke={i <= sec % 60 ? '#FF8A73' : '#E9CD85'}
+            stroke={i <= sec % 60 ? '#FF8F83' : '#F0CF87'}
             strokeOpacity={i <= sec % 60 ? 1 : 0.55}
             strokeWidth={i % 5 === 0 ? 3.5 : 1.6}
             strokeLinecap="round"
@@ -75,7 +75,7 @@ export const MainClock: React.FC<MainClockProps> = ({ lang, now, children }) => 
               dominantBaseline="central"
               fontSize="27"
               fontWeight="700"
-              fill="#F8F5EC"
+              fill="#F8F6F1"
               className="font-serif"
             >
               {formatNumber(String(i + 1), lang)}
@@ -88,11 +88,11 @@ export const MainClock: React.FC<MainClockProps> = ({ lang, now, children }) => 
             <path d="M-9 -95 L-6 -141 L0 -151 L6 -141 L9 -95Z" fill="url(#mcBrass)" />
           </g>
           <g className="hand" style={{ transform: `rotate(${sec / 10}deg)` }}>
-            <path d="M-5.5 -95 L-3.5 -186 L0 -196 L3.5 -186 L5.5 -95Z" fill="#F8F5EC" />
+            <path d="M-5.5 -95 L-3.5 -186 L0 -196 L3.5 -186 L5.5 -95Z" fill="#F8F6F1" />
           </g>
           <g className="hand" style={{ transform: `rotate(${sec * 6}deg)` }}>
-            <line y1="-100" y2="-206" stroke="#FF8A73" strokeWidth="2.6" strokeLinecap="round" />
-            <circle cy="-180" r="5" fill="#FF8A73" />
+            <line y1="-100" y2="-206" stroke="#FF8F83" strokeWidth="2.6" strokeLinecap="round" />
+            <circle cy="-180" r="5" fill="#FF8F83" />
           </g>
         </g>
 

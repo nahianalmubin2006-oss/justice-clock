@@ -6,7 +6,7 @@ import { LEGAL_TRIAL_DAYS, LEGAL_TRIAL_SOURCE, Source, TRIBUNAL_STUDY } from '..
 const Dial: React.FC<{ share: number; colour: string; value: string; unit: string }> = ({ share, colour, value, unit }) => (
   <div className="relative w-full max-w-[200px] aspect-square">
     <svg viewBox="-100 -100 200 200" className="w-full h-full" aria-hidden="true">
-      <circle r="84" fill="none" stroke="#F8F5EC" strokeOpacity="0.12" strokeWidth="12" />
+      <circle r="84" fill="none" stroke="#F8F6F1" strokeOpacity="0.12" strokeWidth="12" />
       <circle
         r="84"
         fill="none"
@@ -62,7 +62,7 @@ export const LawVsReality: React.FC<{ lang: Language }> = ({ lang }) => {
               <div className="flex flex-col items-center text-center">
                 <Dial
                   share={LEGAL_TRIAL_DAYS / st.averageDays}
-                  colour="#E9CD85"
+                  colour="#F0CF87"
                   value={n(LEGAL_TRIAL_DAYS)}
                   unit={bn ? 'দিন' : 'days'}
                 />
@@ -71,7 +71,7 @@ export const LawVsReality: React.FC<{ lang: Language }> = ({ lang }) => {
                 </p>
               </div>
               <div className="flex flex-col items-center text-center">
-                <Dial share={1} colour="#FF8A73" value={n(st.averageDays)} unit={bn ? 'দিন' : 'days'} />
+                <Dial share={1} colour="#FF8F83" value={n(st.averageDays)} unit={bn ? 'দিন' : 'days'} />
                 <p className="mt-4 text-sm sm:text-base">
                   {bn
                     ? 'নারী ও শিশু নির্যাতনের একটি মামলা শেষ হতে গড়ে যত দিন লেগেছে'

@@ -21,16 +21,17 @@ export const ActionSection: React.FC<ActionSectionProps> = ({
   return (
     <section
       id="action"
-      className="bg-ink-rich text-paper relative overflow-hidden border-t border-ink"
+      className="text-paper relative overflow-hidden"
+      // Night gives way to dawn below the buttons
+      style={{
+        background:
+          'linear-gradient(180deg, var(--color-ink-rich) 0%, var(--color-brand-deep) 40%, #3B2F55 72%, #A8505A 88%, var(--color-dawn) 97%, var(--color-gold-light) 100%)',
+      }}
       aria-labelledby="acT"
     >
-      {/* Dynamic ambient radial gradients */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-radial from-brand/25 via-transparent to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-radial from-gold/15 via-transparent to-transparent blur-3xl pointer-events-none" />
-
-      <div className="max-w-6xl mx-auto px-4 py-16 md:py-24 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 pt-16 pb-44 md:pt-24 md:pb-56 relative">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-line mb-4">
-          <HeartHandshake size={14} className="text-gold" />
+          <HeartHandshake size={14} className="text-gold-light" />
           <span className="font-semibold tracking-wider uppercase text-[10px]">
             {lang === 'bn' ? 'জনসচেতনতা ও তথ্যসমৃদ্ধ নাগরিক সমাজ' : 'PUBLIC EMPOWERMENT & AWARENESS'}
           </span>
@@ -60,7 +61,7 @@ export const ActionSection: React.FC<ActionSectionProps> = ({
             onClick={onLearnProcess}
             className="group btn-outline-light gap-2.5 inline-flex items-center !py-3.5 !px-6 text-sm font-semibold hover:border-white hover:bg-white/15 active:scale-[0.98] transition-all shadow-md"
           >
-            <BookOpen size={16} className="text-gold group-hover:scale-110 transition-transform" />
+            <BookOpen size={16} className="text-gold-light group-hover:scale-110 transition-transform" />
             <span>{t.learn}</span>
           </button>
 
@@ -69,7 +70,7 @@ export const ActionSection: React.FC<ActionSectionProps> = ({
             onClick={onSuggestCorrection}
             className="group btn-outline-light gap-2.5 inline-flex items-center !py-3.5 !px-6 text-sm font-semibold hover:border-white hover:bg-white/15 active:scale-[0.98] transition-all shadow-md"
           >
-            <MessageSquarePlus size={16} className="text-emerald-400 group-hover:scale-110 transition-transform" />
+            <MessageSquarePlus size={16} className="text-dawn group-hover:scale-110 transition-transform" />
             <span>{t.correct}</span>
           </button>
         </div>
