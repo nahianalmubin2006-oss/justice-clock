@@ -110,6 +110,8 @@ export interface RawFeedItem {
   title?: string;
   link?: string;
   pubDate?: string;
+  published?: string; // Atom feeds
+  updated?: string;
   description?: string;
   content?: string;
   guid?: string;
@@ -169,7 +171,7 @@ export async function fetchAndFilterNews(
           matchedArticles.push({
             title: title.replace(/<[^>]+>/g, '').trim(),
             link: rawLink,
-            pubDate: item.pubDate || new Date().toISOString(),
+            pubDate: item.pubDate || item.published || item.updated,
             description: desc.replace(/<[^>]+>/g, '').slice(0, 800).trim(),
           });
         }
@@ -193,6 +195,7 @@ export async function fetchAndFilterNews(
  * In-memory server cache for public news articles
  */
 interface PublicNewsCache {
+  rapeReports24h: number;
   items: PublicNewsArticle[];
   lastFetchedAt: string;
   isStale: boolean;
@@ -201,6 +204,7 @@ interface PublicNewsCache {
 
 let publicNewsCache: PublicNewsCache = {
   items: [],
+  rapeReports24h: 0,
   lastFetchedAt: new Date(0).toISOString(),
   isStale: false,
   ttlMs: 15 * 60 * 1000, // 15 minutes TTL
@@ -218,7 +222,13 @@ export function getPublisherFromUrl(url: string): string {
  */
 export async function getPublicNewsArticles(
   forceRefresh = false
-): Promise<{ articles: PublicNewsArticle[]; lastUpdated: string; isStale: boolean }> {
+): Promise<{
+  articles: PublicNewsArticle[];
+  lastUpdated: string;
+  isStale: boolean;
+  /** Missing when the feeds could not be read just now. */
+  rapeReports24h?: number;
+}> {
   const now = Date.now();
   const cacheAge = now - new Date(publicNewsCache.lastFetchedAt).getTime();
 
@@ -227,6 +237,7 @@ export async function getPublicNewsArticles(
       articles: publicNewsCache.items,
       lastUpdated: publicNewsCache.lastFetchedAt,
       isStale: publicNewsCache.isStale,
+      rapeReports24h: publicNewsCache.rapeReports24h,
     };
   }
 
@@ -246,6 +257,7 @@ export async function getPublicNewsArticles(
 
       publicNewsCache = {
         items: publicArticles,
+        rapeReports24h: countRapeReports(rawArticles),
         lastFetchedAt: new Date().toISOString(),
         isStale: false,
         ttlMs: 15 * 60 * 1000,
@@ -255,6 +267,7 @@ export async function getPublicNewsArticles(
         articles: publicArticles,
         lastUpdated: publicNewsCache.lastFetchedAt,
         isStale: false,
+        rapeReports24h: publicNewsCache.rapeReports24h,
       };
     }
   } catch (err) {
@@ -276,6 +289,14 @@ export async function getPublicNewsArticles(
     lastUpdated: '',
     isStale: true,
   };
+}
+
+/** Reports from the last 24 hours that mention rape. Counts news reports, not incidents. */
+export function countRapeReports(items: RawFeedItem[], now = Date.now()): number {
+  return items.filter((item) => {
+    const age = now - Date.parse(item.pubDate || '');
+    return age >= 0 && age <= 24 * 3600 * 1000 && /\brap(e|es|ed|ist|ists|ing)\b|ধর্ষ/i.test(`${item.title} ${item.description}`);
+  }).length;
 }
 
 /**

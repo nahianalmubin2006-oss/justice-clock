@@ -69,24 +69,24 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
   };
 
   return (
-    <section className="bg-white border-b border-[#E4DED7] py-14 sm:py-16 relative">
+    <section className="bg-white border-b border-line py-14 sm:py-16 relative">
       <div className="max-w-6xl mx-auto px-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E4DED7]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B1E2D] mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand mb-1">
               <ShieldCheck size={14} />
               <span>{lang === 'bn' ? 'উৎস স্বচ্ছতা ও উন্মুক্ত তথ্য' : 'DATA INTEGRITY & SOURCE TRANSPARENCY'}</span>
             </div>
-            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-[#161211]">
+            <h2 className="font-serif font-bold text-2xl sm:text-3xl text-ink-rich">
               {t.lbl_data_freshness}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#6B635E]">
+            <p className="mt-1 text-xs sm:text-sm text-mute">
               {t.lbl_data_freshness_sub}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#6B635E] self-start sm:self-auto">
+          <div className="flex items-center gap-3 text-xs text-mute self-start sm:self-auto">
             {checkedAt && (
               <span>
                 {lang === 'bn' ? 'ওয়েবসাইট যাচাই: ' : 'Websites checked: '}
@@ -98,10 +98,10 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
             <button
               onClick={fetchSourceStatus}
               disabled={loading}
-              className="p-1.5 rounded-lg border border-[#E4DED7] hover:border-[#8B1E2D] text-[#6B635E] hover:text-[#8B1E2D] transition-colors shadow-2xs"
+              className="p-1.5 rounded-lg border border-line hover:border-brand text-mute hover:text-brand transition-colors shadow-2xs"
               title="Refresh source health"
             >
-              <RefreshCw size={13} className={loading ? 'animate-spin text-[#8B1E2D]' : ''} />
+              <RefreshCw size={13} className={loading ? 'animate-spin text-brand' : ''} />
             </button>
           </div>
         </div>
@@ -113,13 +113,13 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
             return (
               <div
                 key={src.id}
-                className="bg-[#FAF8F5] p-5 rounded-xl border border-[#E4DED7] shadow-xs flex flex-col justify-between hover:border-[#8B1E2D]/40 transition-colors"
+                className="bg-paper p-5 rounded-xl border border-line shadow-xs flex flex-col justify-between hover:border-brand/40 transition-colors"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E4DED7]">
+                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-line">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full shrink-0 bg-[#8B1E2D]" />
-                      <h3 className="font-serif font-bold text-base text-[#161211]">
+                      <span className="w-2 h-2 rounded-full shrink-0 bg-brand" />
+                      <h3 className="font-serif font-bold text-base text-ink-rich">
                         {src.name}
                       </h3>
                     </div>
@@ -132,22 +132,22 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
                   </div>
 
                   <div className="mt-3 space-y-2 text-xs">
-                    <p className="text-[#26211F] font-medium leading-relaxed">
+                    <p className="text-ink font-medium leading-relaxed">
                       {lang === 'bn' ? src.coverageBn : src.coverage}
                     </p>
-                    <p className="text-[#6B635E] text-[11px] leading-relaxed">
+                    <p className="text-mute text-[11px] leading-relaxed">
                       {src.verificationNotes}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#E4DED7]/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B635E]">
+                <div className="mt-4 pt-3 border-t border-line/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-mute">
                   <div className="flex items-center gap-3">
                     {src.reportingDate && (
                       <>
                         <span>
                           {lang === 'bn' ? 'রিপোর্ট তারিখ: ' : 'Reporting Date: '}
-                          <strong className="text-[#161211] font-mono">{src.reportingDate}</strong>
+                          <strong className="text-ink-rich font-mono">{src.reportingDate}</strong>
                         </span>
                         <span>·</span>
                       </>
@@ -160,7 +160,7 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
                       href={src.report.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#8B1E2D] hover:underline font-bold inline-flex items-center gap-1 ml-auto"
+                      className="text-brand hover:underline font-bold inline-flex items-center gap-1 ml-auto"
                     >
                       <span>
                         {t.lbl_read_report} ({src.report.publisher})
@@ -172,7 +172,7 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#8B1E2D] hover:underline font-bold inline-flex items-center gap-1 ml-auto"
+                    className="text-brand hover:underline font-bold inline-flex items-center gap-1 ml-auto"
                   >
                     <span>{t.lbl_view_source}</span>
                     <ExternalLink size={12} />
@@ -184,7 +184,7 @@ export const DataTransparencySection: React.FC<DataTransparencySectionProps> = (
         </div>
 
         {/* Mandatory Transparency Disclaimer */}
-        <div className="mt-6 p-4 bg-white rounded-xl border border-[#E4DED7] text-xs text-[#6B635E] flex items-center justify-between gap-4">
+        <div className="mt-6 p-4 bg-white rounded-xl border border-line text-xs text-mute flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
             <span>

@@ -1,22 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CaseItem, Language } from '../types';
-import { I18N, formatDate, formatNumber } from '../data/i18n';
-import { HERO_DATE } from '../data/cases';
-import { LiveTimer } from './LiveTimer';
+import { I18N, formatNumber } from '../data/i18n';
+import { MainClock } from './clocks/MainClock';
 import { getTimeParts } from '../utils/time';
-import {
-  ArrowRight,
-  Compass,
-  Volume2,
-  VolumeX,
-  ArrowUpRight,
-  MapPin,
-  Calendar,
-} from 'lucide-react';
-import {
-  setClockSoundEnabled,
-  playChronometerTick,
-} from '../utils/audioTick';
+import { getCaseClock } from '../utils/caseClock';
+import { ArrowRight, ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
+import { setClockSoundEnabled, playChronometerTick } from '../utils/audioTick';
 
 interface HeroProps {
   lang: Language;
@@ -25,335 +14,150 @@ interface HeroProps {
   onOpenDetails?: (c: CaseItem) => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({
-  lang,
-  now,
-  cases = [],
-  onOpenDetails,
-}) => {
-  const t = I18N[lang];
-  const [viewMode, setViewMode] = useState<'hms' | 'totalDays'>('hms');
-  const [soundOn, setSoundOn] = useState(false);
-  const [selectedTargetId, setSelectedTargetId] = useState<string>('ref');
+const pad = (n: number) => String(n).padStart(2, '0');
 
-  // Top 3 exact-date cases for interactive switching on the clock
-  const exactCases = useMemo(
-    () => cases.filter((c) => c.prec === 'day' && c.date).slice(0, 3),
+export const Hero: React.FC<HeroProps> = ({ lang, now, cases = [], onOpenDetails }) => {
+  const t = I18N[lang];
+  const bn = lang === 'bn';
+  const [soundOn, setSoundOn] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // The three longest waits that are still running can be put on the main clock
+  const choices = useMemo(
+    () =>
+      cases
+        .filter((c) => c.prec === 'day' && c.date && !getCaseClock(c, 0).stopped)
+        .sort((a, b) => a.date!.localeCompare(b.date!))
+        .slice(0, 3),
     [cases]
   );
+  const active = choices.find((c) => c.id === selectedId) || null;
+  const second = Math.floor(now / 1000);
 
-  const activeCase = useMemo(
-    () => exactCases.find((c) => c.id === selectedTargetId) || null,
-    [exactCases, selectedTargetId]
-  );
-
-  const activeIsoDate = activeCase?.date
-    ? `${activeCase.date}T00:00:00`
-    : HERO_DATE;
-
-  const parts = getTimeParts(activeIsoDate, now);
-  const totalHours = parts.d * 24 + parts.h;
-
-  // Play tick if sound is enabled
   useEffect(() => {
-    if (soundOn) {
-      playChronometerTick();
-    }
-  }, [parts.s, soundOn]);
+    if (soundOn) playChronometerTick();
+  }, [second, soundOn]);
 
   const toggleSound = () => {
-    const nextState = !soundOn;
-    setSoundOn(nextState);
-    setClockSoundEnabled(nextState);
+    setSoundOn(!soundOn);
+    setClockSoundEnabled(!soundOn);
   };
 
-  // Format current Dhaka time (GMT+6)
-  const dhakaTimeStr = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
-    timeZone: 'Asia/Dhaka',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true,
-  }).format(new Date(now));
+  const dhaka = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', { timeZone: 'Asia/Dhaka', ...options }).format(new Date(now));
 
-  // SVG progress circle calculation (radius = 14, circumference = ~87.96)
-  const radius = 14;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (parts.s / 60) * circumference;
+  // What the middle of the main clock shows until a permanent choice is made (planned for the admin panel)
+  const defaultCentre = (
+    <>
+      <span className="text-xs sm:text-sm font-semibold text-brand">{bn ? 'ঢাকার সময়' : 'Dhaka time'}</span>
+      <span className="mt-1 font-serif font-bold text-3xl sm:text-[2.6rem] leading-none text-ink-rich tabular-nums">
+        {dhaka({ hour: '2-digit', minute: '2-digit', hourCycle: 'h12' }).replace(/\s?[ap]m$/i, '')}
+      </span>
+      <span className="mt-2 text-[11px] sm:text-sm leading-tight text-mute">
+        {dhaka({ day: 'numeric', month: 'long', year: 'numeric' })}
+      </span>
+    </>
+  );
+
+  const caseCentre = (c: CaseItem) => {
+    const p = getTimeParts(c.date!, now);
+    return (
+      <>
+        <span className="font-serif font-bold text-3xl sm:text-5xl leading-none text-alert tabular-nums">
+          {formatNumber(p.d, lang)}
+        </span>
+        <span className="mt-1 text-xs sm:text-sm font-semibold text-ink">
+          {bn ? 'দিন ধরে অপেক্ষা' : 'days of waiting'}
+        </span>
+        <span className="mt-1.5 text-sm sm:text-base font-semibold text-mute tabular-nums">
+          {formatNumber(`${pad(p.h)}:${pad(p.m)}:${pad(p.s)}`, lang)}
+        </span>
+      </>
+    );
+  };
+
+  const chip = (on: boolean) =>
+    `max-w-full truncate px-3.5 py-2 rounded-full border text-sm font-semibold transition-colors ${
+      on ? 'bg-gold-light text-ink-rich border-gold-light' : 'border-paper/30 text-paper hover:border-gold-light'
+    }`;
 
   return (
     <section
       id="home"
-      className="relative max-w-6xl mx-auto px-4 pt-8 pb-14 md:pt-14 md:pb-20 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+      className="relative text-paper bg-brand-deep"
+      style={{ backgroundImage: 'radial-gradient(circle at 75% 45%, #0F5545 0%, transparent 55%)' }}
     >
-      {/* Left Column: Simple Editorial Headline & Actions */}
-      <div className="lg:col-span-6 xl:col-span-7 space-y-5 min-w-0">
-        {/* Clean Live Dhaka Time Pill */}
-        <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 bg-white rounded-full border border-[#E4DED7] shadow-2xs text-xs text-[#6B635E]">
-          <span className="h-2 w-2 rounded-full bg-[#8B1E2D] shrink-0" />
-          <span className="font-bold text-[#8B1E2D] tracking-wide">
-            {lang === 'bn' ? 'লাইভ জাস্টিস ক্লক' : 'LIVE JUSTICE CLOCK'}
-          </span>
-          <span className="text-[#E4DED7]" aria-hidden="true">|</span>
-          <span className="font-mono text-[11px] text-[#26211F] font-semibold tabular-nums">
-            {lang === 'bn' ? 'ঢাকা' : 'Dhaka'} {dhakaTimeStr}
-          </span>
-        </div>
-
-        {/* Main Serif Headline */}
-        <h1 className="font-serif font-bold text-3xl sm:text-5xl lg:text-[3.25rem] text-[#161211] leading-[1.14] tracking-tight text-balance">
-          {t.h1}
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-lg sm:text-xl text-[#6B635E] font-serif leading-relaxed text-balance">
-          {t.sub}
-        </p>
-
-        {/* Intro explanatory paragraph */}
-        <p className="max-w-xl text-sm sm:text-base text-[#26211F]/80 leading-relaxed font-sans">
-          {t.intro}
-        </p>
-
-        {/* Primary CTA Buttons */}
-        <div className="pt-1 flex flex-wrap items-center gap-3.5">
-          <a
-            href="#tracker"
-            className="group btn-primary !py-3 !px-6 text-sm font-semibold flex items-center gap-2"
-          >
-            <span>{t.btn_explore}</span>
-            <ArrowRight
-              size={16}
-              className="transition-transform duration-200 group-hover:translate-x-1"
-            />
-          </a>
-
-          <a
-            href="#about"
-            className="group btn-ghost !py-3 !px-5 text-sm font-semibold flex items-center gap-2"
-          >
-            <Compass size={16} />
-            <span>{t.btn_mission}</span>
-          </a>
-        </div>
-      </div>
-
-      {/* Right Column: Stable, Simple & Interactive Magic Clock */}
-      <div className="lg:col-span-6 xl:col-span-5 w-full min-w-0">
-        <div className="clock-wrap">
-          <div className="clock-card">
-            {/* 1. Clock Header: Self-contained SVG Chronometer Ring + Controls */}
-            <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#E4DED7]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {/* Contained 34x34 SVG Analog Second Ring */}
-                <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
-                  <svg
-                    className="w-9 h-9 -rotate-90"
-                    viewBox="0 0 36 36"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r={radius}
-                      fill="none"
-                      stroke="#EFEAE2"
-                      strokeWidth="3"
-                    />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r={radius}
-                      fill="none"
-                      stroke="#8B1E2D"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeDasharray={circumference}
-                      strokeDashoffset={dashOffset}
-                      className="transition-[stroke-dashoffset] duration-300 ease-out"
-                    />
-                  </svg>
-                  <span className="absolute font-mono text-[10px] font-bold text-[#8B1E2D] tabular-nums">
-                    {formatNumber(String(parts.s).padStart(2, '0'), lang)}
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <span className="block text-xs font-bold text-[#161211] truncate">
-                    {activeCase
-                      ? lang === 'bn'
-                        ? activeCase.titleBn || t.case_t(activeCase.n)
-                        : activeCase.titleEn || t.case_t(activeCase.n)
-                      : lang === 'bn'
-                      ? 'অতিবাহিত সময়ের ঘড়ি'
-                      : 'Elapsed Time Clock'}
-                  </span>
-                  <span className="block text-[11px] text-[#6B635E] truncate">
-                    {activeCase
-                      ? `${t.d_dist[activeCase.district]} · ${
-                          t[`st_${activeCase.status}` as keyof typeof t]
-                        }`
-                      : lang === 'bn'
-                      ? '১ জানুয়ারি ২০২৪ থেকে গণনা'
-                      : 'Counting since 1 Jan 2024'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Sound & Mode Controls */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={toggleSound}
-                  className={`p-2 rounded-lg border text-xs flex items-center transition-colors ${
-                    soundOn
-                      ? 'bg-[#8B1E2D] text-white border-[#8B1E2D]'
-                      : 'bg-[#FAF8F5] text-[#6B635E] border-[#E4DED7] hover:text-[#161211]'
-                  }`}
-                  title={soundOn ? 'Mute tick sound' : 'Play tick sound'}
-                  aria-label={soundOn ? 'Mute sound' : 'Enable sound'}
-                >
-                  {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                </button>
-
-                <div className="flex items-center bg-[#FAF8F5] p-0.5 rounded-lg border border-[#E4DED7] text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('hms')}
-                    className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                      viewMode === 'hms'
-                        ? 'bg-white text-[#8B1E2D] shadow-2xs'
-                        : 'text-[#6B635E] hover:text-[#161211]'
-                    }`}
-                  >
-                    {lang === 'bn' ? 'পূর্ণ ঘড়ি' : 'Clock'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('totalDays')}
-                    className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                      viewMode === 'totalDays'
-                        ? 'bg-white text-[#8B1E2D] shadow-2xs'
-                        : 'text-[#6B635E] hover:text-[#161211]'
-                    }`}
-                  >
-                    {lang === 'bn' ? 'মোট দিন' : 'Days'}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Interactive Case Switcher Pills */}
-            {exactCases.length > 0 && (
-              <div className="pt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <button
-                  type="button"
-                  onClick={() => setSelectedTargetId('ref')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 ${
-                    selectedTargetId === 'ref'
-                      ? 'bg-[#161211] text-white border-[#161211]'
-                      : 'bg-[#FAF8F5] text-[#6B635E] border-[#E4DED7] hover:border-[#161211]/30 hover:text-[#161211]'
-                  }`}
-                >
-                  {lang === 'bn' ? 'মূল ঘড়ি' : 'Main Clock'}
-                </button>
-                {exactCases.map((c) => {
-                  const isSelected = selectedTargetId === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setSelectedTargetId(c.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 ${
-                        isSelected
-                          ? 'bg-[#8B1E2D] text-white border-[#8B1E2D]'
-                          : 'bg-[#FAF8F5] text-[#6B635E] border-[#E4DED7] hover:border-[#8B1E2D]/40 hover:text-[#161211]'
-                      }`}
-                    >
-                      {lang === 'bn'
-                        ? `কেস #${formatNumber(c.n, 'bn')}`
-                        : `Case #${String(c.n).padStart(2, '0')}`}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* 3. Main Clock Display Area */}
-            <div className="my-4">
-              {viewMode === 'hms' ? (
-                <div role="timer" aria-live="off">
-                  <LiveTimer
-                    isoDate={activeIsoDate}
-                    now={now}
-                    lang={lang}
-                    small={false}
-                  />
-                </div>
-              ) : (
-                <div className="p-5 bg-[#FAF8F5] rounded-xl border border-[#E4DED7] text-center space-y-2">
-                  <div className="text-4xl sm:text-5xl font-serif font-bold text-[#8B1E2D] tabular-nums tracking-tight leading-none">
-                    {formatNumber(parts.d, lang)}
-                  </div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#6B635E]">
-                    {lang === 'bn' ? 'মোট দিন অতিক্রান্ত' : 'Total Days Elapsed'}
-                  </p>
-                  <div className="pt-1 flex flex-wrap items-center justify-center gap-2 text-xs text-[#6B635E] tabular-nums">
-                    <span className="px-2.5 py-0.5 bg-white rounded-md border border-[#E4DED7] font-medium">
-                      {formatNumber(totalHours.toLocaleString('en-US'), lang)}{' '}
-                      {lang === 'bn' ? 'মোট ঘণ্টা' : 'total hours'}
-                    </span>
-                    <span className="px-2.5 py-0.5 bg-[#FFF6F7] text-[#8B1E2D] rounded-md border border-[#8B1E2D]/25 font-semibold">
-                      +{formatNumber(parts.m, lang)}m {formatNumber(parts.s, lang)}s
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 4. Clean Bottom Info & Interactive Action Bar */}
-            <div className="pt-3.5 border-t border-[#E4DED7] flex items-center justify-between gap-3 text-xs">
-              {activeCase ? (
-                <>
-                  <div className="flex items-center gap-3 text-[#6B635E] min-w-0 truncate">
-                    <span className="inline-flex items-center gap-1 truncate">
-                      <Calendar size={13} className="text-[#8B1E2D] shrink-0" />
-                      <span className="truncate">
-                        {formatDate(activeCase.date, lang, t.unknown)}
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 truncate">
-                      <MapPin size={13} className="text-[#6B635E] shrink-0" />
-                      <span className="truncate">
-                        {t.d_dist[activeCase.district]}
-                      </span>
-                    </span>
-                  </div>
-
-                  {onOpenDetails && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenDetails(activeCase)}
-                      className="inline-flex items-center gap-1 font-bold text-[#8B1E2D] hover:underline shrink-0"
-                    >
-                      <span>{lang === 'bn' ? 'বিস্তারিত' : 'Details'}</span>
-                      <ArrowUpRight size={14} />
-                    </button>
-                  )}
-                </>
-              ) : (
-                <div className="flex items-center justify-between w-full gap-2 text-[11px] text-[#6B635E]">
-                  <span className="truncate">{t.clock_note}</span>
-                  <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#FAF8F5] border border-[#E4DED7] text-[#8B1E2D] font-semibold shrink-0">
-                    {t.demo_tag}
-                  </span>
-                </div>
-              )}
-            </div>
+      <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 md:pt-14 md:pb-16 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+        <div className="min-w-0">
+          <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.15] tracking-tight text-balance">
+            {t.h1}
+          </h1>
+          <p className="mt-5 text-lg sm:text-xl font-serif text-gold-light leading-relaxed text-balance">{t.sub}</p>
+          <p className="mt-4 max-w-xl text-base text-paper/85 leading-relaxed">{t.intro}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#clocks" className="group btn-light gap-2">
+              {bn ? 'মামলার ঘড়ি দেখুন' : 'See the case clocks'}
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </a>
+            <a href="#numbers" className="btn-outline-light">
+              {bn ? 'সংখ্যাগুলো দেখুন' : 'See the numbers'}
+            </a>
           </div>
         </div>
+
+        <div className="min-w-0">
+          <MainClock lang={lang} now={now}>
+            {active ? caseCentre(active) : defaultCentre}
+          </MainClock>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {choices.length > 0 && (
+              <>
+                <button type="button" aria-pressed={!active} className={chip(!active)} onClick={() => setSelectedId(null)}>
+                  {bn ? 'মূল ঘড়ি' : 'Main clock'}
+                </button>
+                {choices.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={active?.id === c.id}
+                    className={chip(active?.id === c.id)}
+                    onClick={() => setSelectedId(c.id)}
+                  >
+                    {t.d_dist[c.district]}, {formatNumber(c.date!.slice(0, 4), lang)}
+                  </button>
+                ))}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={bn ? 'ঘড়ির টিকটিক শব্দ' : 'Clock ticking sound'}
+              className={`${chip(soundOn)} !px-2.5`}
+            >
+              {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </button>
+          </div>
+
+          {active && (
+            <p className="mt-3 text-center text-sm text-paper/85">
+              {(bn ? active.titleBn : active.titleEn) || t.case_t(active.n)}{' '}
+              {onOpenDetails && (
+                <button
+                  type="button"
+                  onClick={() => onOpenDetails(active)}
+                  className="inline-flex items-center gap-0.5 font-semibold text-gold-light hover:underline"
+                >
+                  {bn ? 'বিস্তারিত' : 'Details'}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              )}
+            </p>
+          )}
+        </div>
       </div>
+      <div className="stitch" aria-hidden="true" />
     </section>
   );
 };
-

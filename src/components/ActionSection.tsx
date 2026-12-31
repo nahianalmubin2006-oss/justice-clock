@@ -21,26 +21,26 @@ export const ActionSection: React.FC<ActionSectionProps> = ({
   return (
     <section
       id="action"
-      className="bg-[#161211] text-[#FAF8F5] relative overflow-hidden border-t border-[#2d2624]"
+      className="bg-ink-rich text-paper relative overflow-hidden border-t border-ink"
       aria-labelledby="acT"
     >
       {/* Dynamic ambient radial gradients */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-radial from-[#8B1E2D]/25 via-transparent to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-radial from-[#C29B38]/15 via-transparent to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-radial from-brand/25 via-transparent to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-radial from-gold/15 via-transparent to-transparent blur-3xl pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 py-16 md:py-24 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-[#E4DED7] mb-4">
-          <HeartHandshake size={14} className="text-[#C29B38]" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-line mb-4">
+          <HeartHandshake size={14} className="text-gold" />
           <span className="font-semibold tracking-wider uppercase text-[10px]">
             {lang === 'bn' ? 'জনসচেতনতা ও তথ্যসমৃদ্ধ নাগরিক সমাজ' : 'PUBLIC EMPOWERMENT & AWARENESS'}
           </span>
         </div>
 
-        <h2 id="acT" className="font-serif font-bold text-3xl sm:text-4xl lg:text-5xl accent-line text-[#FAF8F5] tracking-tight">
+        <h2 id="acT" className="font-serif font-bold text-3xl sm:text-4xl lg:text-5xl accent-line text-paper tracking-tight">
           {t.act_title}
         </h2>
 
-        <p className="mt-4 max-w-2xl text-[#FAF8F5]/85 text-base sm:text-lg leading-relaxed font-sans">
+        <p className="mt-4 max-w-2xl text-paper/85 text-base sm:text-lg leading-relaxed font-sans">
           {t.act_sub}
         </p>
 
@@ -51,7 +51,7 @@ export const ActionSection: React.FC<ActionSectionProps> = ({
             onClick={onShare}
             className="group btn-light gap-2.5 inline-flex items-center !py-3.5 !px-6 text-sm font-bold shadow-lg hover:shadow-2xl active:scale-[0.98] transition-all"
           >
-            <Share2 size={16} className="text-[#8B1E2D] group-hover:scale-110 transition-transform" />
+            <Share2 size={16} className="text-brand group-hover:scale-110 transition-transform" />
             <span>{t.share}</span>
           </button>
 
@@ -60,7 +60,7 @@ export const ActionSection: React.FC<ActionSectionProps> = ({
             onClick={onLearnProcess}
             className="group btn-outline-light gap-2.5 inline-flex items-center !py-3.5 !px-6 text-sm font-semibold hover:border-white hover:bg-white/15 active:scale-[0.98] transition-all shadow-md"
           >
-            <BookOpen size={16} className="text-[#C29B38] group-hover:scale-110 transition-transform" />
+            <BookOpen size={16} className="text-gold group-hover:scale-110 transition-transform" />
             <span>{t.learn}</span>
           </button>
 
